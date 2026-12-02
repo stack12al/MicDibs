@@ -60,9 +60,7 @@ Quest の **開発者モード** が必要です。
 
    <img src="docs/images/install-6-confirm.jpg" width="400" alt="インストールの確認"> <img src="docs/images/install-7-done.jpg" width="400" alt="インストール完了、「開く」">
 
-6. 以後は、アプリ一覧の右上で「**提供元不明**」を選ぶと MicGuard があります。
-
-   <img src="docs/images/install-8-unknown.jpg" width="480" alt="提供元不明の一覧に MicGuard がある">
+6. 以後は「提供元不明」の一覧から開きます(開き方は下の「[MicGuard の開き方](#micguard-の開き方提供元不明)」を参照)。
 
 ### SideQuest を使う場合
 1. SideQuest で Quest をつなぎます。
@@ -75,8 +73,28 @@ adb shell pm grant io.github.stack12al.micguard android.permission.RECORD_AUDIO
 adb shell am start -n io.github.stack12al.micguard/.MainActivity
 ```
 
+### MicGuard の開き方(提供元不明)
+
+ストア以外から入れたアプリは、ふつうのアプリ一覧には出ず、「提供元不明」という一覧に入ります。
+
+1. 下のメニューバーで、**9 つの点のボタン**(アプリ)を押してアプリ一覧を開きます。
+
+   <img src="docs/images/launch-1-library-button.jpg" width="360" alt="メニューバーのアプリボタン">
+
+2. アプリ一覧の **左端にある「≡」(リスト)のボタン** を押します。虫眼鏡のすぐ下です。
+
+   <img src="docs/images/launch-2-list-icon.jpg" width="110" alt="アプリ一覧の左端の ≡ ボタン">
+
+3. 出てきた「メニュー」で「**提供元不明**」を選びます。
+
+   <img src="docs/images/launch-3-unknown-sources.jpg" width="360" alt="メニューの「提供元不明」">
+
+4. 一覧の **MicGuard**(`io.github.stack12al.micguard`)を押すと起動します。
+
+   <img src="docs/images/install-8-unknown.jpg" width="480" alt="提供元不明の一覧に MicGuard がある">
+
 ### 初回起動
-1. Quest のアプリ一覧の右上で「**提供元不明**」を選び、**MicGuard** を開きます。
+1. 上の手順で **MicGuard** を開きます。
 2. マイクの許可を求められたら許可します(ADB で許可した場合は出ません)。
 3. 「MicGuard が動作中です」と表示されて閉じれば完了です。以後は裏で動き続けます。
 
@@ -141,7 +159,13 @@ adb shell pm grant io.github.stack12al.micguard android.permission.RECORD_AUDIO
 adb shell am start -n io.github.stack12al.micguard/.MainActivity
 ```
 
-Then open **MicGuard** once from *Unknown Sources* in the app library. **After every Quest reboot, open it again**, because Android does not allow a microphone foreground service to start automatically at boot.
+Then open **MicGuard** once from *Unknown Sources*. Sideloaded apps do not appear in the normal app list:
+1. In the bottom menu bar, press the **app library button** (the 9-dot icon).
+2. At the left edge of the library, press the **"≡" list button**, just below the magnifier.
+3. In the menu that opens, choose **Unknown Sources**.
+4. Press **MicGuard** (`io.github.stack12al.micguard`).
+
+ **After every Quest reboot, open it again**, because Android does not allow a microphone foreground service to start automatically at boot.
 
 - Stop: `adb shell am start -n io.github.stack12al.micguard/.MainActivity --es cmd stop`
 - Uninstall: `adb uninstall io.github.stack12al.micguard`

@@ -21,6 +21,8 @@ Horizon OS のある時期のバージョンから、次の不具合が報告さ
 3. 復帰のときにリップシンクが VD より先にマイクを開くと、**エコー除去やノイズ処理のない経路** になります。VD もその経路に乗ってしまうため、回り込みが起きます。
 4. VD が先に開けば、処理ありの経路になり、問題は起きません。
 
+詳しい解説(ログの見方、DSP グラフ名、MicGuard の実装)は [docs/technical.md](docs/technical.md) にあります。
+
 ### MicGuard がすること
 
 - 復帰の瞬間(画面 ON)に、**通話用の設定でいち早くマイクを開きます**。そうして「処理あり」の経路を先に確保します。
@@ -130,6 +132,8 @@ On recent Horizon OS versions, after a sleep→wake:
 - the Quest's audio DSP chooses its input path based on **whichever client opens the mic first**;
 - if the lip sync wins the race, the input runs on a raw path **without echo cancellation or noise suppression**, and Virtual Desktop's VOICE_COMMUNICATION stream joins that same path. This causes echo and low voice level;
 - if VD opens first, the processed path is used and everything works. That is why muting and unmuting the mic in Quick Settings fixes it.
+
+Technical details (log lines, DSP graph names, implementation): [docs/technical.md](docs/technical.md).
 
 ## What MicGuard does
 

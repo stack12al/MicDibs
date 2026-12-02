@@ -4,5 +4,5 @@ release/
 *.jks
 *.keystore
 keystore-password.txt
-MicGuard.apk
+MicDibs.apk
 *.idsig

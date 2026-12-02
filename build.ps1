@@ -1,6 +1,6 @@
-# MicGuard を Gradle なしでビルドする(Android SDK の build-tools と platform だけを使う)
-#   .\build.ps1            … 開発用(デバッグ鍵で署名 → MicGuard.apk)
-#   .\build.ps1 -Release   … 配布用(配布鍵で署名 → dist\MicGuard-<版>.apk)
+# MicDibs を Gradle なしでビルドする(Android SDK の build-tools と platform だけを使う)
+#   .\build.ps1            … 開発用(デバッグ鍵で署名 → MicDibs.apk)
+#   .\build.ps1 -Release   … 配布用(配布鍵で署名 → dist\MicDibs-<版>.apk)
 param([switch]$Release)
 $ErrorActionPreference = 'Stop'
 $sdk   = "$env:LOCALAPPDATA\Android\Sdk"
@@ -46,22 +46,22 @@ if ($Release) {
         $pw = [Convert]::ToBase64String($bytes) -replace '[+/=]', 'x'
         Set-Content -NoNewline -Encoding ascii $pwFile $pw
         & (Find-Keytool) -genkeypair -keystore $ks -storetype PKCS12 -storepass $pw -alias micguard `
-            -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=MicGuard" | Out-Null
+            -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=MicDibs" | Out-Null
         if ($LASTEXITCODE) { throw "keytool failed" }
         Write-Host "配布鍵を作成しました: $ks(パスワードは $pwFile)。両方を安全な場所にバックアップしてください。"
     }
     $pw = (Get-Content -Raw $pwFile).Trim()
     $ver = ([xml](Get-Content -Raw "$root\AndroidManifest.xml")).manifest.versionName
     New-Item -ItemType Directory -Force "$root\dist" | Out-Null
-    $apk = "$root\dist\MicGuard-$ver.apk"
+    $apk = "$root\dist\MicDibs-$ver.apk"
     & "$bt\apksigner.bat" sign --ks $ks --ks-pass "pass:$pw" --ks-key-alias micguard --out $apk "$out\aligned.apk"
 } else {
     $ks = "$root\debug.keystore"
     if (-not (Test-Path $ks)) {
         & (Find-Keytool) -genkeypair -keystore $ks -storepass android -keypass android -alias micguard `
-            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=MicGuard Local" | Out-Null
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=MicDibs Local" | Out-Null
     }
-    $apk = "$root\MicGuard.apk"
+    $apk = "$root\MicDibs.apk"
     & "$bt\apksigner.bat" sign --ks $ks --ks-pass pass:android --key-pass pass:android --out $apk "$out\aligned.apk"
 }
 if ($LASTEXITCODE) { throw "apksigner failed" }

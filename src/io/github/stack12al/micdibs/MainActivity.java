@@ -1,4 +1,4 @@
-package io.github.stack12al.micguard;
+package io.github.stack12al.micdibs;
 
 import android.Manifest;
 import android.app.Activity;
@@ -19,8 +19,8 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         ja = Locale.getDefault().getLanguage().equals("ja");
         if ("stop".equals(getIntent().getStringExtra("cmd"))) {
-            stopService(new Intent(this, MicGuardService.class));
-            toast("MicGuard を停止しました", "MicGuard stopped");
+            stopService(new Intent(this, MicDibsService.class));
+            toast("MicDibs を停止しました", "MicDibs stopped");
             finish();
             return;
         }
@@ -36,18 +36,18 @@ public class MainActivity extends Activity {
         if (code == REQ_MIC && results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
             startGuard();
         } else {
-            toast("マイクの許可がないため MicGuard は動作できません。もう一度開いて許可してください。",
-                    "MicGuard needs microphone permission. Open it again and allow it.");
+            toast("マイクの許可がないため MicDibs は動作できません。もう一度開いて許可してください。",
+                    "MicDibs needs microphone permission. Open it again and allow it.");
             finish();
         }
     }
 
     private void startGuard() {
-        Intent i = new Intent(this, MicGuardService.class);
+        Intent i = new Intent(this, MicDibsService.class);
         i.putExtras(getIntent());
         startForegroundService(i);
-        toast("MicGuard が動作中です(再起動後はもう一度開いてください)",
-                "MicGuard is running (open it again after a reboot)");
+        toast("MicDibs が動作中です(再起動後はもう一度開いてください)",
+                "MicDibs is running (open it again after a reboot)");
         finish();
     }
 

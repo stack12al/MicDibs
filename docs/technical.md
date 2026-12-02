@@ -2,7 +2,7 @@
 
 English summary at the end.
 
-ここでは、不具合の原因と MicGuard の仕組みを Android やオーディオに詳しい方向けに説明します。内容は次の環境で `adb` から確認した結果であり、Meta の公式な説明ではありません。
+ここでは、不具合の原因と MicDibs の仕組みを Android やオーディオに詳しい方向けに説明します。内容は次の環境で `adb` から確認した結果であり、Meta の公式な説明ではありません。
 
 - 確認環境: Quest 3、Horizon OS ビルド 53145330025800520、Virtual Desktop 1.34.25.0
 - 調査に使ったもの: `dumpsys media.audio_flinger`、`dumpsys audio`、`logcat`、PC から再生したテスト音の回り込み測定
@@ -36,7 +36,7 @@ Quest のオーディオ HAL では、ハンドセットマイク(`pcm_device_id
 | 最初に開いたクライアント | グラフ | 結果 |
 |---|---|---|
 | リップシンク(UNPROCESSED) | `graph_alias="29 \| DeviceTX_Handset_Mic_StreamTX_RAW_Record"` | EC/NS なしの RAW 経路。VD の VOICE_COMMUNICATION もこれを使う → 不具合 |
-| VD または MicGuard(VOICE_COMMUNICATION) | `graph_alias_status=not_found`(EC/NS が有効な通常経路) | 正常。あとからリップシンクが開いても問題なし |
+| VD または MicDibs(VOICE_COMMUNICATION) | `graph_alias_status=not_found`(EC/NS が有効な通常経路) | 正常。あとからリップシンクが開いても問題なし |
 
 不具合の原因は、復帰直後にどちらが先にマイクを開くかの競合です。VD は復帰後にストリームを開き直しますが、リップシンクのほうが先に開くと RAW 経路に固定されます。ミュート解除で直るのは、全クライアントのキャプチャが一度停止し、VD が先に開き直してグラフが作り直されるためだと考えられます。
 
@@ -46,7 +46,7 @@ Quest のオーディオ HAL では、ハンドセットマイク(`pcm_device_id
 - `com.oculus.vrshell` の FACE_TRACKING 権限の取り消し: リップシンクは止まりませんでした(権限は元に戻してあります)
 - リップシンクを無効にするユーザー設定: 見つかりませんでした
 
-## 3. MicGuard の仕組み
+## 3. MicDibs の仕組み
 
 リップシンクより先に、通話用のオーディオソースでマイクを開く方針にしています。
 
@@ -56,7 +56,7 @@ Quest のオーディオ HAL では、ハンドセットマイク(`pcm_device_id
 4. 読み取ったデータはすぐに破棄します。保存も送信もしません(INTERNET 権限なし)。
 5. `AudioManager.getActiveRecordingConfigurations()` で、自アプリ以外の `VOICE_COMMUNICATION` の録音(VD)が始まったのを確認してから、5 秒後にマイクを解放します。確認できない場合も、最長 90 秒で解放します。
 
-VD が同じ通常経路のグラフを共有したあとは、MicGuard がマイクを解放してもグラフはそのまま残ります。
+VD が同じ通常経路のグラフを共有したあとは、MicDibs がマイクを解放してもグラフはそのまま残ります。
 
 ### 実測
 
@@ -66,9 +66,9 @@ PC からテスト音を再生し、VD のマイク入力への回り込みを�
 |---|---|
 | 正常時 | 約 -73 dB |
 | 不具合時 | 約 -50〜-55 dB |
-| MicGuard あり(復帰後) | 約 -68 dB |
+| MicDibs あり(復帰後) | 約 -68 dB |
 
-MicGuard ありの初回テストでは、画面 ON から +0.15 秒で MicGuard がマイクを開き、+0.8 秒にリップシンクが開始されましたが、グラフは EC/NS が有効な通常経路のままでした。
+MicDibs ありの初回テストでは、画面 ON から +0.15 秒で MicDibs がマイクを開き、+0.8 秒にリップシンクが開始されましたが、グラフは EC/NS が有効な通常経路のままでした。
 
 ### 制限
 
@@ -85,8 +85,8 @@ adb shell dumpsys media.audio_flinger | findstr "graph_open"
 # どのクライアントがどのオーディオソースで録音しているか
 adb shell dumpsys audio | findstr "source client="
 
-# MicGuard の動作ログ
-adb logcat -s MicGuard
+# MicDibs の動作ログ
+adb logcat -s MicDibs
 ```
 
 `RAW_Record` が出力されていれば不具合の状態、`graph_alias_status=not_found` であれば正常です。
@@ -99,6 +99,6 @@ adb logcat -s MicGuard
 - The Quest audio HAL builds the handset-mic DSP graph (`pcm_device_id=0`) from the first client's audio source. Later clients share the existing graph.
 - If lip sync opens the mic first, the graph becomes `29 | DeviceTX_Handset_Mic_StreamTX_RAW_Record` (no EC/NS), and Virtual Desktop's `VOICE_COMMUNICATION` stream joins it, causing echo and low voice level. If VD opens it first, the processed path (`graph_alias_status=not_found`) is used and lip sync joining later causes no issue.
 - Muting and unmuting in Quick Settings fixes it because capture restarts and VD reopens the mic first.
-- MicGuard runs as a microphone foreground service. It listens for `SCREEN_ON`, opens `AudioRecord` with `VOICE_COMMUNICATION` immediately (retrying every 20 ms for up to 5 s), discards the audio, and releases the mic 5 s after detecting another `VOICE_COMMUNICATION` capture (max 90 s).
-- Measured echo coupling: normal about -73 dB, bug about -50 to -55 dB, with MicGuard about -68 dB.
+- MicDibs runs as a microphone foreground service. It listens for `SCREEN_ON`, opens `AudioRecord` with `VOICE_COMMUNICATION` immediately (retrying every 20 ms for up to 5 s), discards the audio, and releases the mic 5 s after detecting another `VOICE_COMMUNICATION` capture (max 90 s).
+- Measured echo coupling: normal about -73 dB, bug about -50 to -55 dB, with MicDibs about -68 dB.
 - Observed on Quest 3, Horizon OS build 53145330025800520, VD 1.34.25.0. Not an official explanation from Meta.

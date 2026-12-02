@@ -1,4 +1,4 @@
-package io.github.stack12al.micguard;
+package io.github.stack12al.micdibs;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -27,8 +27,8 @@ import java.util.List;
  * リップシンク(処理なし UNPROCESSED)より先に開けば、エコー除去ありの経路になる。
  * 他の VOICE_COMMUNICATION 録音(VD)が始まったのを確認してから手放す。
  */
-public class MicGuardService extends Service {
-    static final String TAG = "MicGuard";
+public class MicDibsService extends Service {
+    static final String TAG = "MicDibs";
     static final int SR = 48000;
 
     private volatile Thread worker;
@@ -49,9 +49,9 @@ public class MicGuardService extends Service {
     public void onCreate() {
         super.onCreate();
         NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel("guard", "MicGuard", NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel("guard", "MicDibs", NotificationManager.IMPORTANCE_LOW));
         Notification n = new Notification.Builder(this, "guard")
-                .setContentTitle("MicGuard")
+                .setContentTitle("MicDibs")
                 .setContentText("復帰時にマイクの経路を確保します")
                 .setSmallIcon(android.R.drawable.ic_btn_speak_now)
                 .setOngoing(true)
@@ -101,7 +101,7 @@ public class MicGuardService extends Service {
     synchronized void grab(final String reason) {
         Thread old = worker;
         if (old != null) old.interrupt();
-        Thread t = new Thread(() -> hold(reason), "micguard");
+        Thread t = new Thread(() -> hold(reason), "micdibs");
         t.setPriority(Thread.MAX_PRIORITY);
         worker = t;
         t.start();
@@ -113,7 +113,7 @@ public class MicGuardService extends Service {
         PowerManager.WakeLock wl = null;
         try {
             wl = getSystemService(PowerManager.class)
-                    .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "micguard:hold");
+                    .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "micdibs:hold");
             wl.acquire(maxHoldMs + 5000);
         } catch (Throwable e) {
             Log.w(TAG, "wakelock unavailable: " + e);  // なくても動作は続ける

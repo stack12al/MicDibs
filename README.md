@@ -1,4 +1,4 @@
-# MicGuard
+# MicDibs
 
 Meta Quest 3 で、スリープから復帰したあとに Virtual Desktop のマイクが相手の声を拾ってしまったり、自分の声が小さくなったりする不具合を防ぐ非公式アプリです。
 
@@ -23,7 +23,7 @@ Horizon OS のあるバージョン以降、次の不具合が報告されてい
 
 ログの見方や DSP グラフ名、実装の詳細は [docs/technical.md](docs/technical.md) にまとめています。
 
-### MicGuard の動作
+### MicDibs の動作
 
 - 復帰時(画面 ON)に、通話用の設定で先にマイクを開き、エコーキャンセルなどが有効な経路を確保します。
 - VD がマイクを使い始めたのを確認してから、5 秒後にマイクを解放します(最長 90 秒)。
@@ -34,7 +34,7 @@ Horizon OS のあるバージョン以降、次の不具合が報告されてい
 | 状態 | 回り込み |
 |---|---|
 | 不具合時 | 約 -50〜-55 dB |
-| MicGuard あり | 約 -68 dB |
+| MicDibs あり | 約 -68 dB |
 | 正常時 | 約 -73 dB |
 
 ---
@@ -43,12 +43,14 @@ Horizon OS のあるバージョン以降、次の不具合が報告されてい
 
 Quest の **開発者モード** が必要です。
 
+> スクリーンショットは開発中のものです。画面上のアプリ名やファイル名は開発中の名前「MicGuard」になっていますが、実際には「MicDibs」と表示されます。
+
 ### ヘッドセットだけでインストールする場合(PC 不要)
 
-1. Quest のブラウザで [Releases](https://github.com/stack12al/MicGuard/releases/latest) を開き、`MicGuard-x.y.z.apk` をダウンロードします。
+1. Quest のブラウザで [Releases](https://github.com/stack12al/MicDibs/releases/latest) を開き、`MicDibs-x.y.z.apk` をダウンロードします。
 2. **ファイル** アプリを開き、「ダウンロード」にある APK の「…」を押します。
 
-   <img src="docs/images/install-1-downloads.jpg" width="480" alt="ファイルアプリのダウンロードに MicGuard の APK がある">
+   <img src="docs/images/install-1-downloads.jpg" width="480" alt="ファイルアプリのダウンロードに MicDibs の APK がある">
 
 3. 「**使用するアプリを選択**」→「**パッケージ…**(パッケージインストーラー)」を選びます。
 
@@ -62,20 +64,20 @@ Quest の **開発者モード** が必要です。
 
    <img src="docs/images/install-6-confirm.jpg" width="400" alt="インストールの確認"> <img src="docs/images/install-7-done.jpg" width="400" alt="インストール完了、「開く」">
 
-6. 以後は「提供元不明」の一覧から開きます(手順は下の「[MicGuard の開き方](#micguard-の開き方提供元不明)」を参照)。
+6. 以後は「提供元不明」の一覧から開きます(手順は下の「[MicDibs の開き方](#micdibs-の開き方提供元不明)」を参照)。
 
 ### SideQuest を使う場合
 1. SideQuest で Quest を接続します。
-2. `MicGuard-x.y.z.apk` を SideQuest のウィンドウにドラッグ&ドロップします。
+2. `MicDibs-x.y.z.apk` を SideQuest のウィンドウにドラッグ&ドロップします。
 
 ### ADB を使う場合
 ```
-adb install -r MicGuard-x.y.z.apk
-adb shell pm grant io.github.stack12al.micguard android.permission.RECORD_AUDIO
-adb shell am start -n io.github.stack12al.micguard/.MainActivity
+adb install -r MicDibs-x.y.z.apk
+adb shell pm grant io.github.stack12al.micdibs android.permission.RECORD_AUDIO
+adb shell am start -n io.github.stack12al.micdibs/.MainActivity
 ```
 
-### MicGuard の開き方(提供元不明)
+### MicDibs の開き方(提供元不明)
 
 ストア以外からインストールしたアプリは通常のアプリ一覧には表示されず、「提供元不明」の一覧に入ります。
 
@@ -91,24 +93,26 @@ adb shell am start -n io.github.stack12al.micguard/.MainActivity
 
    <img src="docs/images/launch-3-unknown-sources.jpg" width="360" alt="メニューの「提供元不明」">
 
-4. 一覧の **MicGuard**(`io.github.stack12al.micguard`)を押すと起動します。
+4. 一覧の **MicDibs**(`io.github.stack12al.micdibs`)を押すと起動します。
 
-   <img src="docs/images/install-8-unknown.jpg" width="480" alt="提供元不明の一覧に MicGuard がある">
+   <img src="docs/images/install-8-unknown.jpg" width="480" alt="提供元不明の一覧に MicDibs がある">
+
+   (画像は開発中のもので、「MicGuard」と表示されています。実際には「MicDibs」と表示されます。)
 
 ### 初回起動
-1. 上の手順で **MicGuard** を開きます。
+1. 上の手順で **MicDibs** を開きます。
 2. マイクの権限を求められたら許可します(ADB で許可した場合は出ません)。
-3. 「MicGuard が動作中です」と表示されて閉じれば完了です。以降はバックグラウンドで動き続けます。
+3. 「MicDibs が動作中です」と表示されて閉じれば完了です。以降はバックグラウンドで動き続けます。
 
-> **Quest を再起動したあとは、もう一度 MicGuard を開いてください。** Android の制限により、起動時にマイクを使うフォアグラウンドサービスを自動で開始できません。
+> **Quest を再起動したあとは、もう一度 MicDibs を開いてください。** Android の制限により、起動時にマイクを使うフォアグラウンドサービスを自動で開始できません。
 
 ## 停止・アンインストール
-- 停止: `adb shell am start -n io.github.stack12al.micguard/.MainActivity --es cmd stop`
-- アンインストール: 設定 → アプリ → インストール済み、または `adb uninstall io.github.stack12al.micguard`
+- 停止: `adb shell am start -n io.github.stack12al.micdibs/.MainActivity --es cmd stop`
+- アンインストール: 設定 → アプリ → インストール済み、または `adb uninstall io.github.stack12al.micdibs`
 
 ## 動作確認
 ```
-adb logcat -s MicGuard
+adb logcat -s MicDibs
 ```
 スリープ復帰のたびに `grabbed mic (screen_on) after XX ms` と出力されていれば動作しています。
 
@@ -120,7 +124,7 @@ adb logcat -s MicGuard
 
 ---
 
-# MicGuard (English)
+# MicDibs (English)
 
 An unofficial app for Meta Quest 3 that prevents a sleep-wake bug where the Virtual Desktop microphone picks up other people's voices (echo) and lowers your own voice level.
 
@@ -135,45 +139,45 @@ On recent Horizon OS versions, after waking from sleep:
 
 Technical details (log lines, DSP graph names, implementation): [docs/technical.md](docs/technical.md).
 
-## What MicGuard does
+## What MicDibs does
 
 - On wake (`SCREEN_ON`), it opens the mic with `VOICE_COMMUNICATION` first so the processed input path is selected.
 - Once VD starts capturing, it waits 5 seconds and releases the mic (max 90 seconds).
 - Audio is never stored or transmitted. Samples are read and discarded immediately, and the app has no `INTERNET` permission.
 
-Measured echo coupling (Quest 3 / VD 1.34.25.0): about -50 to -55 dB when affected, about -68 dB with MicGuard, and about -73 dB when normal.
+Measured echo coupling (Quest 3 / VD 1.34.25.0): about -50 to -55 dB when affected, about -68 dB with MicDibs, and about -73 dB when normal.
 
 ## Install
 
 Developer mode is required.
 
 **On the headset (no PC):**
-1. In the Quest browser, open [Releases](https://github.com/stack12al/MicGuard/releases/latest) and download `MicGuard-x.y.z.apk`.
+1. In the Quest browser, open [Releases](https://github.com/stack12al/MicDibs/releases/latest) and download `MicDibs-x.y.z.apk`.
 2. Open the **Files** app → Downloads → tap "…" on the APK → **Open with** → **Package installer**.
 3. On the first install, a dialog says apps from this source can't be installed. Tap **Settings**, enable **Allow from this source**, and go back.
 4. Tap **Install**, then **Open**, and allow microphone access.
 
-(The Japanese section above has screenshots of each step.)
+(The Japanese section above has screenshots of each step. They were taken during development and show the app's earlier name, "MicGuard". The released app is shown as "MicDibs".)
 
-**With a PC:** sideload `MicGuard-x.y.z.apk` with SideQuest, or run:
+**With a PC:** sideload `MicDibs-x.y.z.apk` with SideQuest, or run:
 
 ```
-adb install -r MicGuard-x.y.z.apk
-adb shell pm grant io.github.stack12al.micguard android.permission.RECORD_AUDIO
-adb shell am start -n io.github.stack12al.micguard/.MainActivity
+adb install -r MicDibs-x.y.z.apk
+adb shell pm grant io.github.stack12al.micdibs android.permission.RECORD_AUDIO
+adb shell am start -n io.github.stack12al.micdibs/.MainActivity
 ```
 
-Then open **MicGuard** once from *Unknown Sources*. Sideloaded apps do not appear in the normal app list:
+Then open **MicDibs** once from *Unknown Sources*. Sideloaded apps do not appear in the normal app list:
 1. In the bottom menu bar, select the **app library button** (the 9-dot icon).
 2. On the left edge of the library, select the **"≡" list button**, just below the magnifying glass.
 3. In the menu that opens, choose **Unknown Sources**.
-4. Select **MicGuard** (`io.github.stack12al.micguard`).
+4. Select **MicDibs** (`io.github.stack12al.micdibs`).
 
-**Reopen MicGuard after every Quest reboot.** Android does not allow a microphone foreground service to start automatically at boot.
+**Reopen MicDibs after every Quest reboot.** Android does not allow a microphone foreground service to start automatically at boot.
 
-- Stop: `adb shell am start -n io.github.stack12al.micguard/.MainActivity --es cmd stop`
-- Uninstall: `adb uninstall io.github.stack12al.micguard`
-- Verify: `adb logcat -s MicGuard` prints `grabbed mic (screen_on) after XX ms` on each wake.
+- Stop: `adb shell am start -n io.github.stack12al.micdibs/.MainActivity --es cmd stop`
+- Uninstall: `adb uninstall io.github.stack12al.micdibs`
+- Verify: `adb logcat -s MicDibs` prints `grabbed mic (screen_on) after XX ms` on each wake.
 
 ## Notes
 - This app is not affiliated with Meta or Virtual Desktop.
@@ -186,6 +190,6 @@ Then open **MicGuard** once from *Unknown Sources*. Sideloaded apps do not appea
 Requires the Android SDK (platforms/android-34, build-tools/36.1.0) and JDK 17 or later. Gradle is not needed.
 
 ```
-.\build.ps1            # debug build  -> MicGuard.apk
-.\build.ps1 -Release   # release build -> dist\MicGuard-<version>.apk
+.\build.ps1            # debug build  -> MicDibs.apk
+.\build.ps1 -Release   # release build -> dist\MicDibs-<version>.apk
 ```

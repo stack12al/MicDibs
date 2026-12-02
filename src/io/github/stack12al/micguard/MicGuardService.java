@@ -32,6 +32,7 @@ public class MicGuardService extends Service {
     static final int SR = 48000;
 
     private volatile Thread worker;
+    private boolean registered = false;
     private long holdAfterOtherMs = 5000;   // 他の通話用録音を確認してから手放すまで
     private long maxHoldMs = 90000;         // 最長で握る時間
     private boolean holdForever = false;    // true なら手放さない
@@ -55,10 +56,18 @@ public class MicGuardService extends Service {
                 .setSmallIcon(android.R.drawable.ic_btn_speak_now)
                 .setOngoing(true)
                 .build();
-        startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+        try {
+            startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+        } catch (Throwable e) {
+            // マイクの許可がない、または裏からの再開が許されない場合は落ちずに止まる
+            Log.e(TAG, "cannot start as microphone service: " + e);
+            stopSelf();
+            return;
+        }
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_ON);
         f.setPriority(IntentFilter.SYSTEM_HIGH_PRIORITY);
         registerReceiver(receiver, f);
+        registered = true;
         Log.i(TAG, "service started");
     }
 
@@ -76,7 +85,7 @@ public class MicGuardService extends Service {
 
     @Override
     public void onDestroy() {
-        unregisterReceiver(receiver);
+        if (registered) unregisterReceiver(receiver);
         Thread w = worker;
         if (w != null) w.interrupt();
         Log.i(TAG, "service stopped");

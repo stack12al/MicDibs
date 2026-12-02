@@ -41,6 +41,29 @@ Horizon OS のある時期のバージョンから、次の不具合が報告さ
 
 Quest の **開発者モード** が必要です。
 
+### ヘッドセットだけで入れる場合(PC 不要)
+
+1. Quest のブラウザで [Releases](https://github.com/stack12al/MicGuard/releases/latest) を開き、`MicGuard-x.y.z.apk` をダウンロードします。
+2. **ファイル** アプリを開き、「ダウンロード」に入った APK の「…」を押します。
+
+   <img src="docs/images/install-1-downloads.jpg" width="480" alt="ファイルアプリのダウンロードに MicGuard の APK がある">
+
+3. 「**使用するアプリを選択**」→「**パッケージ…**(パッケージインストーラー)」を選びます。
+
+   <img src="docs/images/install-2-menu.jpg" width="400" alt="… メニューの「使用するアプリを選択」"> <img src="docs/images/install-3-package.jpg" width="400" alt="「パッケージ…」を選ぶ">
+
+4. 初回だけ「この提供元からの不明なアプリをインストールすることはできません」と出ます。「**設定**」を押し、「**この提供元のアプリを許可**」をオンにして戻ります。
+
+   <img src="docs/images/install-4-blocked.jpg" width="400" alt="提供元の許可を求めるダイアログ"> <img src="docs/images/install-5-allow.jpg" width="400" alt="「この提供元のアプリを許可」のスイッチ">
+
+5. 「このアプリをインストールしますか?」で「**インストール**」、終わったら「**開く**」を押します。マイクの許可を求められたら許可してください。
+
+   <img src="docs/images/install-6-confirm.jpg" width="400" alt="インストールの確認"> <img src="docs/images/install-7-done.jpg" width="400" alt="インストール完了、「開く」">
+
+6. 以後は、アプリ一覧の右上で「**提供元不明**」を選ぶと MicGuard があります。
+
+   <img src="docs/images/install-8-unknown.jpg" width="480" alt="提供元不明の一覧に MicGuard がある">
+
 ### SideQuest を使う場合
 1. SideQuest で Quest をつなぎます。
 2. `MicGuard-x.y.z.apk` を SideQuest のウィンドウにドラッグ&ドロップします。
@@ -100,7 +123,17 @@ Measured echo coupling (Quest 3 / VD 1.34.25.0): bug about -50 to -55 dB, with M
 
 ## Install
 
-Developer mode is required. Sideload `MicGuard-x.y.z.apk` with SideQuest, or:
+Developer mode is required.
+
+**In the headset only (no PC):**
+1. In the Quest browser, open [Releases](https://github.com/stack12al/MicGuard/releases/latest) and download `MicGuard-x.y.z.apk`.
+2. Open the **Files** app → Downloads → tap "…" on the APK → **Open with** → **Package installer**.
+3. The first time, a dialog says apps from this source can't be installed. Tap **Settings** and turn on **Allow from this source**, then go back.
+4. Tap **Install**, then **Open**, and allow the microphone.
+
+(The Japanese section above has screenshots of each step.)
+
+**With a PC:** sideload `MicGuard-x.y.z.apk` with SideQuest, or:
 
 ```
 adb install -r MicGuard-x.y.z.apk

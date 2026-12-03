@@ -106,6 +106,29 @@ adb shell am start -n io.github.stack12al.micdibs/.MainActivity
 
 > **Quest を再起動したあとは、もう一度 MicDibs を開いてください。** Android の制限により、起動時にマイクを使うフォアグラウンドサービスを自動で開始できません。
 
+## 使い方
+
+### ふだんの流れ
+
+1. Quest を起動したら、「提供元不明」から MicDibs を一度だけ開きます。「MicDibs が動作中です」と表示されて、すぐに閉じます。画面には何も残りませんが、裏で動いています。
+2. あとはいつもどおり Virtual Desktop で PC につなぎ、VRChat などを使います。MicDibs を操作する必要はありません。
+3. Quest を外してスリープし、もう一度かぶって復帰したときに、MicDibs が自動でマイクを先に開きます。こちらも操作は不要です。
+
+MicDibs がマイクを開いているのは、復帰してから VD がマイクを使い始めるまでの数秒間だけです(最長 90 秒)。その間、マイク使用中の表示が出ることがありますが、異常ではありません。
+
+### もう一度開く必要があるとき
+
+- Quest を再起動したとき、または電源を完全に切ってから入れたとき
+- 設定から MicDibs を強制停止したとき
+
+開き直す必要があるか分からないときは、もう一度開いても問題ありません。二重に動くことはありません。
+
+### それでも症状が出たとき
+
+1. クイック設定でマイクをミュートにして、もう一度解除します。これでその場は直ります。
+2. Quest を再起動したあと MicDibs を開き忘れていないか確認し、開き直します。
+3. それでも続く場合は、GitHub の [Issues](https://github.com/stack12al/MicDibs/issues) で、Quest と VD のバージョンを添えてお知らせください。
+
 ## 停止・アンインストール
 - 停止: `adb shell am start -n io.github.stack12al.micdibs/.MainActivity --es cmd stop`
 - アンインストール: 設定 → アプリ → インストール済み、または `adb uninstall io.github.stack12al.micdibs`
@@ -174,6 +197,18 @@ Then open **MicDibs** once from *Unknown Sources*. Sideloaded apps do not appear
 4. Select **MicDibs** (`io.github.stack12al.micdibs`).
 
 **Reopen MicDibs after every Quest reboot.** Android does not allow a microphone foreground service to start automatically at boot.
+
+## Everyday use
+
+1. After the Quest starts, open MicDibs once from *Unknown Sources*. It shows "MicDibs is running" and closes right away. Nothing stays on screen, but it keeps running in the background.
+2. Use Virtual Desktop and VRChat as usual. You don't need to touch MicDibs.
+3. When you take the headset off and put it back on (sleep and wake), MicDibs opens the mic first automatically.
+
+MicDibs holds the mic only for a few seconds after wake, until VD starts using it (90 seconds at most). A microphone-in-use indicator may appear during that time; this is expected.
+
+Open it again after a reboot, after a full power-off, or if you force-stopped it in Settings. Opening it again when it is already running is harmless.
+
+If the problem still happens: mute and unmute the mic in Quick Settings to fix it for now, check that you reopened MicDibs after the last reboot, and if it keeps happening, open an [issue](https://github.com/stack12al/MicDibs/issues) with your Quest and VD versions.
 
 - Stop: `adb shell am start -n io.github.stack12al.micdibs/.MainActivity --es cmd stop`
 - Uninstall: `adb uninstall io.github.stack12al.micdibs`

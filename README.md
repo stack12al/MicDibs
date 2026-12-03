@@ -114,6 +114,8 @@ adb shell am start -n io.github.stack12al.micdibs/.MainActivity
 2. あとはいつもどおり Virtual Desktop で PC につなぎ、VRChat などを使います。MicDibs を操作する必要はありません。
 3. Quest を外してスリープし、もう一度かぶって復帰したときに、MicDibs が自動でマイクを先に開きます。こちらも操作は不要です。
 
+起動した直後はマイクは正常なので、わざわざスリープさせる必要はありません。ただし、MicDibs を開く前にすでに症状が出ている場合(MicDibs を開く前に一度スリープした場合など)は、その場では直りません。MicDibs が効くのは、開いたあとの復帰からです。その場合は一度スリープして復帰するか、クイック設定でマイクのミュートを切り替えてください。
+
 MicDibs がマイクを開いているのは、復帰してから VD がマイクを使い始めるまでの数秒間だけです(最長 90 秒)。その間、マイク使用中の表示が出ることがありますが、異常ではありません。
 
 ### もう一度開く必要があるとき
@@ -203,6 +205,8 @@ Then open **MicDibs** once from *Unknown Sources*. Sideloaded apps do not appear
 1. After the Quest starts, open MicDibs once from *Unknown Sources*. It shows "MicDibs is running" and closes right away. Nothing stays on screen, but it keeps running in the background.
 2. Use Virtual Desktop and VRChat as usual. You don't need to touch MicDibs.
 3. When you take the headset off and put it back on (sleep and wake), MicDibs opens the mic first automatically.
+
+Right after the Quest starts, the mic is fine, so you don't need to sleep it on purpose. But if the problem is already happening when you open MicDibs (for example, the Quest slept before you opened it), MicDibs won't fix it on the spot; it works from the next wake. Sleep and wake once, or mute and unmute the mic in Quick Settings.
 
 MicDibs holds the mic only for a few seconds after wake, until VD starts using it (90 seconds at most). A microphone-in-use indicator may appear during that time; this is expected.
 

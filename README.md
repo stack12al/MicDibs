@@ -47,7 +47,7 @@ Quest の **開発者モード** が必要です。
 
 ### ヘッドセットだけでインストールする場合(PC 不要)
 
-1. Quest のブラウザで [Releases](https://github.com/stack12al/MicDibs/releases/latest) を開き、`MicDibs-x.y.z.apk` をダウンロードします。
+1. Quest のブラウザで **`stack12al.github.io/MicDibs`** を開き(大文字・小文字もこのとおりに入力してください)、「APK をダウンロード」を押します。[Releases](https://github.com/stack12al/MicDibs/releases/latest) から `MicDibs-x.y.z.apk` をダウンロードしてもかまいません。
 2. **ファイル** アプリを開き、「ダウンロード」にある APK の「…」を押します。
 
    <img src="docs/images/install-1-downloads.jpg" width="480" alt="ファイルアプリのダウンロードに MicDibs の APK がある">
@@ -177,7 +177,7 @@ Measured echo coupling (Quest 3 / VD 1.34.25.0): about -50 to -55 dB when affect
 Developer mode is required.
 
 **On the headset (no PC):**
-1. In the Quest browser, open [Releases](https://github.com/stack12al/MicDibs/releases/latest) and download `MicDibs-x.y.z.apk`.
+1. In the Quest browser, go to **`stack12al.github.io/MicDibs`** (case-sensitive) and press "Download". You can also get `MicDibs-x.y.z.apk` from [Releases](https://github.com/stack12al/MicDibs/releases/latest).
 2. Open the **Files** app → Downloads → tap "…" on the APK → **Open with** → **Package installer**.
 3. On the first install, a dialog says apps from this source can't be installed. Tap **Settings**, enable **Allow from this source**, and go back.
 4. Tap **Install**, then **Open**, and allow microphone access.

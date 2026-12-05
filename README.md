@@ -41,8 +41,6 @@ Horizon OS のあるバージョン以降、次の不具合が報告されてい
 
 ## インストール
 
-Quest の **開発者モード** が必要です。
-
 > スクリーンショットは開発中のものです。画面上のアプリ名やファイル名は開発中の名前「MicGuard」になっていますが、実際には「MicDibs」と表示されます。
 
 ### ヘッドセットだけでインストールする場合(PC 不要)
@@ -67,6 +65,8 @@ Quest の **開発者モード** が必要です。
 6. 以後は「提供元不明」の一覧から開きます(手順は下の「[MicDibs の開き方](#micdibs-の開き方提供元不明)」を参照)。
 
 ### SideQuest を使う場合
+PC からインストールする場合(SideQuest、ADB)は、Quest の開発者モードをオンにする必要があります。
+
 1. SideQuest で Quest を接続します。
 2. `MicDibs-x.y.z.apk` を SideQuest のウィンドウにドラッグ&ドロップします。
 
@@ -174,8 +174,6 @@ Measured echo coupling (Quest 3 / VD 1.34.25.0): about -50 to -55 dB when affect
 
 ## Install
 
-Developer mode is required.
-
 **On the headset (no PC):**
 1. In the Quest browser, go to **`stack12al.github.io/MicDibs`** (case-sensitive) and press "Download". You can also get `MicDibs-x.y.z.apk` from [Releases](https://github.com/stack12al/MicDibs/releases/latest).
 2. Open the **Files** app → Downloads → tap "…" on the APK → **Open with** → **Package installer**.
@@ -184,7 +182,7 @@ Developer mode is required.
 
 (The Japanese section above has screenshots of each step. They were taken during development and show the app's earlier name, "MicGuard". The released app is shown as "MicDibs".)
 
-**With a PC:** sideload `MicDibs-x.y.z.apk` with SideQuest, or run:
+**With a PC** (developer mode must be on): sideload `MicDibs-x.y.z.apk` with SideQuest, or run:
 
 ```
 adb install -r MicDibs-x.y.z.apk

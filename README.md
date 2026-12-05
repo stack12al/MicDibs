@@ -104,6 +104,8 @@ adb shell am start -n io.github.stack12al.micdibs/.MainActivity
 2. マイクの権限を求められたら許可します(ADB で許可した場合は出ません)。
 3. 「MicDibs が動作中です」と表示されて閉じれば完了です。以降はバックグラウンドで動き続けます。
 
+> **入れて開いた直後は、まだ効果はありません。** MicDibs はスリープから復帰した瞬間にマイクを押さえるアプリなので、効き始めるのは次にスリープ→復帰したときからです。いま症状が出ている場合は、一度スリープして復帰するか、クイック設定でマイクのミュートを切り替えてください。
+
 > **Quest を再起動したあとは、もう一度 MicDibs を開いてください。** Android の制限により、起動時にマイクを使うフォアグラウンドサービスを自動で開始できません。
 
 ## 使い方
@@ -190,7 +192,7 @@ adb shell pm grant io.github.stack12al.micdibs android.permission.RECORD_AUDIO
 adb shell am start -n io.github.stack12al.micdibs/.MainActivity
 ```
 
-Then open **MicDibs** once from *Unknown Sources*. Sideloaded apps do not appear in the normal app list:
+Then open **MicDibs** once from *Unknown Sources*. It does nothing right away: it takes effect from the next sleep and wake. If the problem is happening now, sleep and wake once, or mute and unmute the mic in Quick Settings. Sideloaded apps do not appear in the normal app list:
 1. In the bottom menu bar, select the **app library button** (the 9-dot icon).
 2. On the left edge of the library, select the **"≡" list button**, just below the magnifying glass.
 3. In the menu that opens, choose **Unknown Sources**.

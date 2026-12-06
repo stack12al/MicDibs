@@ -200,7 +200,7 @@ adb logcat -s MicDibs
 
 - Meta や Virtual Desktop とは関係のない非公式アプリです。
 - 対応機種: Quest 3、Quest 3S、Quest 2。
-- 動作確認済みの環境: Quest 3（Horizon OS ビルド 53145330025800520 / 53145330033300520）、Quest 2（Horizon OS v2.10、ビルド 52371960020200150）、VD 1.34.25.0。Quest 3S は Quest 3 と同じ仕組みで動くと考えていますが、実機ではまだ確認していません。動作したかどうか、[Issues](https://github.com/stack12al/MicDibs/issues) でお知らせいただけると助かります。ほかの環境では挙動が異なる可能性があります。
+- 動作確認済みの環境: Quest 3（Horizon OS ビルド 53145330025800520 / 53145330033300520）、Quest 2（Horizon OS v2.10、ビルド 52371960020200150）、VD 1.34.25.0。Quest 3S は、ユーザーの方からの報告で動作が確認されています（開発者の手元では試していません）。ほかの環境では挙動が異なる可能性があります。
 - OS や VD のアップデートで仕様が変わると、正常に機能しなくなる可能性があります。
 - 本アプリは無保証で提供されます（詳細は [LICENSE](LICENSE) を参照してください）。
 
@@ -334,7 +334,7 @@ Requires the Android SDK (platforms/android-34, build-tools/36.1.0) and JDK 17 o
 ## Notes
 - This app is not affiliated with Meta or Virtual Desktop.
 - Supported: Quest 3, Quest 3S, Quest 2.
-- Tested on Quest 3 (Horizon OS builds 53145330025800520 / 53145330033300520) and Quest 2 (Horizon OS v2.10, build 52371960020200150), VD 1.34.25.0. Quest 3S should work the same way as Quest 3 but has not been tested on a real device yet; reports in [Issues](https://github.com/stack12al/MicDibs/issues) are welcome.
+- Tested on Quest 3 (Horizon OS builds 53145330025800520 / 53145330033300520) and Quest 2 (Horizon OS v2.10, build 52371960020200150), VD 1.34.25.0. Quest 3S is confirmed working by user reports (not tested by the developer).
 - A future OS or VD update may change this behavior.
 - No warranty (see [LICENSE](LICENSE)).
 

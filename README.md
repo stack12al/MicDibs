@@ -132,8 +132,6 @@ Quest 3 / VD 1.34.25.0 で、PC から流した音がマイクにどれだけ回
 
 ※ 数値が小さい（マイナスが大きい）ほど回り込みが少なく良好です。
 
-Quest 2（Horizon OS v2.10）では、VD の切断→再接続や VD の終了→起動を手動で 5 回試し、5 回ともエコーキャンセルが有効な方式になりました。MicDibs がない状態では、VD がマイクを使い直した 3 回とも不具合の方式になっていました。
-
 </details>
 
 ---
@@ -287,7 +285,7 @@ Technical details (log lines, DSP graph names, implementation): [docs/technical.
 - (v1.2.0) If VD stops capturing while the screen is on (disconnect, VD closed), MicDibs opens the mic immediately and holds it until VD captures again, then releases it 5 seconds later. It also releases after 10 minutes without VD, or when the screen turns off.
 - Audio is never stored or transmitted. Samples are read and discarded immediately, and the app has no `INTERNET` permission.
 
-Measured echo coupling (Quest 3 / VD 1.34.25.0): about -50 to -55 dB when affected, about -68 dB with MicDibs, and about -73 dB when normal. Lower (more negative) is better. On Quest 2 (Horizon OS v2.10), 5 out of 5 manual VD reconnects and restarts kept the processed path with MicDibs 1.2.0; without MicDibs, all 3 fresh VD mic opens got the raw path.
+Measured echo coupling (Quest 3 / VD 1.34.25.0): about -50 to -55 dB when affected, about -68 dB with MicDibs, and about -73 dB when normal. Lower (more negative) is better.
 
 </details>
 

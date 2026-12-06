@@ -70,6 +70,23 @@ PC からテスト音を再生し、VD のマイク入力への回り込みを�
 
 MicDibs ありの初回テストでは、画面 ON から +0.15 秒で MicDibs がマイクを開き、+0.8 秒にリップシンクが開始されましたが、グラフは EC/NS が有効な通常経路のままでした。
 
+### 3.1 Quest 2 と再接続への対応(v1.2.0)
+
+Quest 2 は Horizon OS v2.10(ビルド 52371960020200150)から同じ不具合が出るようになりました。Quest 2 はレガシーの QCOM オーディオ HAL(`audio_hw_primary`、コーデック `kona-cm710x-snd-card`)で、グラフ名は出ません。代わりに `dumpsys media.audio_flinger` の tinyalsa の項目で状態が分かります。
+
+| 状態 | 表示 |
+|---|---|
+| 正常 | `Mic DSP AEC On` / `Mic DSP Bypass Off` |
+| 不具合 | `Mic DSP AEC Off` / `Mic DSP Bypass On` |
+
+Quest 2 にはエコーキャンセル用の AGM/PAL がなく、エコー処理はコーデックの DSP で行われます(Android の AEC/NS エフェクトは中身のないスタブです)。v2.7 ではこの不具合は出ていませんでした。v2.10 では、uid 1000 のクライアント(`com.android.server.telecom` や `com.android.keychain` 名義の `UNPROCESSED`、16 kHz)が VD より先にマイクを開くと、不具合の状態になります(エコー相関 r=0.59)。経路は入力が最初に開かれたときに決まり、だれかが開いている間はそのまま保たれます。
+
+Quest 2 では、電源ボタンのスリープ中も VD がマイクを持ち続けます(`silenced` になるだけ)。そのため復帰では開き直しが起きず、電源ボタンでのスリープ→復帰 29 回では 0 回でした。一方、VD がマイクを新しく開くとき(最初の接続、再接続、VD がマイクを手放したスリープ)は 3 回とも不具合の経路になりました。v1.1.0 は画面 ON のときだけマイクを押さえるため、画面がついたまま VD がマイクを開き直した場合は防げませんでした(1 回中 1 回不具合)。
+
+そこで v1.2.0 では、画面がついている間 `AudioManager.AudioRecordingCallback` で録音の構成を監視しています。自アプリ以外の `VOICE_COMMUNICATION` の録音が消えたら、すぐに `VOICE_COMMUNICATION` でマイクを開き(ログは `grabbed mic (gap)`)、VD の録音が再び現れてから 5 秒後に解放します。10 分たっても現れなければ解放し、画面 OFF でも解放します。Quest 2 で手動の切断→再接続と VD の終了→起動を 5 回試し、5 回とも正常な経路でした(VD がマイクを手放してから 0.05〜0.15 秒でマイクを開けています)。
+
+以上は adb で観察した結果で、Meta の公式な説明ではありません。
+
 ### 制限
 
 - フォアグラウンドから起動する必要があるため、Quest の再起動後に自動では開始されません。再起動のたびに一度開いてください。
@@ -101,4 +118,6 @@ adb logcat -s MicDibs
 - Muting and unmuting in Quick Settings fixes it because capture restarts and VD reopens the mic first.
 - MicDibs runs as a microphone foreground service. It listens for `SCREEN_ON`, opens `AudioRecord` with `VOICE_COMMUNICATION` immediately (retrying every 20 ms for up to 5 s), discards the audio, and releases the mic 5 s after detecting another `VOICE_COMMUNICATION` capture (max 90 s).
 - Measured echo coupling: normal about -73 dB, bug about -50 to -55 dB, with MicDibs about -68 dB.
-- Observed on Quest 3, Horizon OS build 53145330025800520, VD 1.34.25.0. Not an official explanation from Meta.
+- Quest 2 (Horizon OS v2.10, legacy QCOM HAL, codec `kona-cm710x-snd-card`) has the same bug. Its state shows in the tinyalsa section of `dumpsys media.audio_flinger`: `Mic DSP AEC On / Bypass Off` is normal, `AEC Off / Bypass On` is the bug. A uid 1000 `UNPROCESSED` 16 kHz client opening before VD causes it. On Quest 2, VD keeps its input through power-key sleep, so wake rarely triggers it (0 of 29), but every fresh VD open (connect, reconnect) without MicDibs did (3 of 3).
+- v1.2.0 also watches recordings with `AudioRecordingCallback` while the screen is on. When another app's `VOICE_COMMUNICATION` capture disappears, it opens the mic immediately (`grabbed mic (gap)`) and releases it 5 s after VD captures again (max 10 min, and on screen-off). On Quest 2, 5 of 5 manual reconnects kept the processed path.
+- Observed on Quest 3 (Horizon OS build 53145330025800520) and Quest 2 (Horizon OS v2.10), VD 1.34.25.0. Not an official explanation from Meta.

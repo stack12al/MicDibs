@@ -1,6 +1,8 @@
 # MicDibs
 
-Meta Quest 3 で、スリープから復帰したあとに Virtual Desktop のマイクが相手の声を拾ってしまったり、自分の声が小さくなったりする不具合を防ぐ非公式アプリです。
+Meta Quest 3 / 3S / Quest 2 で、スリープからの復帰や Virtual Desktop の再接続のあとに、VD のマイクが相手の声を拾ってしまったり、自分の声が小さくなったりする不具合を防ぐ非公式アプリです。
+
+v1.2.0 から Quest 2 に対応しました（Quest 2 でも Horizon OS v2.10 から同じ不具合が出るようになりました）。
 
 [English version](#micdibs-english)
 
@@ -8,14 +10,14 @@ Meta Quest 3 で、スリープから復帰したあとに Virtual Desktop の�
 
 ## どんな不具合を防ぐのか
 
-最近の Horizon OS では、スリープから復帰したあとに次の不具合が報告されています。
+最近の Horizon OS では、スリープからの復帰や VD の再接続のあとに、次の不具合が報告されています。
 
 - Virtual Desktop（VD）経由の VRChat などで、相手の声やゲーム音がマイクに回り込む
 - 自分の声が小さくなる
 
 クイック設定でマイクを一度ミュートにしてから解除すると、一時的に直るのが特徴です。
 
-MicDibs は、スリープからの復帰時にマイクを先に確保して、この不具合が起きないようにします。仕組みは下の「[不具合の原因と MicDibs の仕組み](#不具合の原因と-micdibs-の仕組み)」で説明しています。
+MicDibs は、スリープからの復帰時や VD の再接続時にマイクを先に確保して、この不具合が起きないようにします。仕組みは下の「[不具合の原因と MicDibs の仕組み](#不具合の原因と-micdibs-の仕組み)」で説明しています。
 
 ---
 
@@ -73,15 +75,15 @@ PC（SideQuest または ADB）からインストールする方法は、下の�
 
 1. Quest を起動したら、「提供元不明」から MicDibs を一度だけ開きます。「MicDibs が動作中です」と表示されたあと、画面は自動で閉じます。画面には何も残りませんが、バックグラウンドで動き続けます。
 2. あとはいつもどおり Virtual Desktop で PC につなぎ、VRChat などを起動します。MicDibs を操作する必要はありません。
-3. Quest を外してスリープ状態になり、再びかぶって復帰すると、MicDibs が自動でマイクを先に確保します。
+3. Quest を外してスリープ状態になり、再びかぶって復帰したときや、VD を切断して再接続したときに、MicDibs が自動でマイクを先に確保します。
 
 ### 使い方のポイント
 
 > [!IMPORTANT]
 > **Quest を再起動したあとは、もう一度 MicDibs を開いてください。** Android の制限で、Quest の起動時にマイクを使うアプリを自動で動かし始めることができないためです。
 
-- **効果が表れるのは、MicDibs を開いたあとのスリープ復帰からです。** Quest の起動直後はマイクが正常なため、わざわざスリープさせる必要はありません。すでに症状が出ている場合（MicDibs を開く前に一度スリープしていた場合など）は、一度スリープから復帰させるか、クイック設定でマイクを一度ミュートにしてから解除してください。
-- **MicDibs がマイクを使うのは、復帰してから VD がマイクを使い始めて 5 秒たつまでの短い間だけです**（最長 90 秒）。その間、マイク使用中の表示が出ることがありますが、正常な動作です。
+- **効果が表れるのは、MicDibs を開いたあとのスリープ復帰や VD の再接続からです。** Quest の起動直後はマイクが正常なため、わざわざスリープさせる必要はありません。すでに症状が出ている場合（MicDibs を開く前に一度スリープしていた場合など）は、一度スリープから復帰させるか、クイック設定でマイクを一度ミュートにしてから解除してください。
+- **MicDibs がマイクを使うのは、復帰してから VD がマイクを使い始めて 5 秒たつまでの短い間（最長 90 秒）と、VD を切断してから再接続するまでの間（最長 10 分）だけです。** その間、マイク使用中の表示が出ることがありますが、正常な動作です。
 - 次のときは、もう一度 MicDibs を開いてください。
   - Quest を再起動したとき、または電源を完全に切ってから入れたとき
   - 設定から MicDibs を強制停止したとき
@@ -107,6 +109,7 @@ PC（SideQuest または ADB）からインストールする方法は、下の�
 2. Quest 内部では、最初にマイクを使い始めたアプリの設定で、マイク入力の音声処理の方式が決まります。あとから使うアプリも同じ方式を使います。
 3. 復帰時にリップシンクが VD より先にマイクを使い始めると、エコーキャンセルやノイズ抑制のない方式になります。VD もその方式でマイク入力を受け取ることになり、音の回り込みが起きます。
 4. VD が先にマイクを使い始めれば、エコーキャンセルなどが有効な方式になり、問題は起きません。ミュートして解除すると直るのも、VD が先にマイクを使い直すためです。
+5. 不具合が起きるのは、VD がマイクを使い直すときに、Quest のシステム側が先にマイクを使い始めていた場合です。Quest 3 では復帰の直後に VD がマイクを使い直すことがあるため、復帰のときに起きます。Quest 2 では主に、VD の接続・再接続や VD を起動し直したときに起きます。
 
 ログの見方や DSP グラフ名、実装の詳細は [docs/technical.md](docs/technical.md) にまとめています。
 
@@ -114,6 +117,7 @@ PC（SideQuest または ADB）からインストールする方法は、下の�
 
 - 復帰時（画面 ON）に、エコーキャンセルなどが有効な通話用のモードで先にマイクを使い始め、その音声処理の方式を確保します。
 - VD がマイクを使い始めてから 5 秒後に、マイクの使用を終えます（VD がマイクを使い始めない場合でも、最長 90 秒で自動的に終了します）。
+- （v1.2.0）画面がついている間に VD がマイクの使用をやめたとき（切断や、VD の終了など）は、すぐにマイクを使い始めて、VD が再びマイクを使い始めるまで確保します。VD が戻ってから 5 秒後に終了します。10 分たっても VD が戻らないときや、画面が消えたときも終了します。
 - 読み取った音声データはその場で破棄しており、通信の権限も持たないため、音声の保存や外部への送信は一切行いません。
 
 ### 測定例
@@ -127,6 +131,8 @@ Quest 3 / VD 1.34.25.0 で、PC から流した音がマイクにどれだけ回
 | 正常時 | 約 -73 dB |
 
 ※ 数値が小さい（マイナスが大きい）ほど回り込みが少なく良好です。
+
+Quest 2（Horizon OS v2.10）では、VD の切断→再接続や VD の終了→起動を手動で 5 回試し、5 回ともエコーキャンセルが有効な方式になりました。MicDibs がない状態では、VD がマイクを使い直した 3 回とも不具合の方式になっていました。
 
 </details>
 
@@ -180,7 +186,7 @@ Quest を PC に ADB で接続した状態で、次のコマンドを実行し�
 adb logcat -s MicDibs
 ```
 
-スリープ復帰のたびに `grabbed mic (screen_on) after XX ms` と出力されていれば動作しています。
+スリープ復帰のたびに `grabbed mic (screen_on) after XX ms`、VD の切断のたびに `grabbed mic (gap) after XX ms` と出力されていれば動作しています。
 
 ### ソースからビルドする
 
@@ -193,24 +199,30 @@ adb logcat -s MicDibs
 ## 注意
 
 - Meta や Virtual Desktop とは関係のない非公式アプリです。
-- 動作確認済みの環境: Quest 3、Horizon OS ビルド 53145330025800520、VD 1.34.25.0。ほかの環境では挙動が異なる可能性があります。
+- 対応機種: Quest 3、Quest 3S、Quest 2。
+- 動作確認済みの環境: Quest 3（Horizon OS ビルド 53145330025800520 / 53145330033300520）、Quest 2（Horizon OS v2.10、ビルド 52371960020200150）、VD 1.34.25.0。Quest 3S は Quest 3 と同じ仕組みで動くと考えていますが、実機ではまだ確認していません。動作したかどうか、[Issues](https://github.com/stack12al/MicDibs/issues) でお知らせいただけると助かります。ほかの環境では挙動が異なる可能性があります。
 - OS や VD のアップデートで仕様が変わると、正常に機能しなくなる可能性があります。
 - 本アプリは無保証で提供されます（詳細は [LICENSE](LICENSE) を参照してください）。
+
+## 更新履歴
+
+- **1.2.0**: Quest 2 に対応しました。画面がついている間に VD がマイクの使用をやめたとき（切断・再接続、VD の起動し直し）も、すぐにマイクを確保するようにしました。
+- **1.1.0**: アプリ名を MicGuard から MicDibs に変更しました。
 
 ---
 
 # MicDibs (English)
 
-An unofficial app for Meta Quest 3 that prevents a sleep-wake bug where the Virtual Desktop microphone picks up other people's voices (echo) and lowers your own voice level.
+An unofficial app for Meta Quest 3, 3S and Quest 2 that prevents a bug where, after waking from sleep or reconnecting Virtual Desktop, the VD microphone picks up other people's voices (echo) and lowers your own voice level. Quest 2 is supported from v1.2.0 (Horizon OS v2.10 brought the same bug to Quest 2).
 
 ## The bug
 
-On recent Horizon OS versions, after waking from sleep:
+On recent Horizon OS versions, after waking from sleep or reconnecting VD:
 
 - In VRChat and other apps over Virtual Desktop (VD), other people's voices and game audio leak into your mic.
 - Your own voice gets quieter.
 
-Muting and then unmuting the mic in Quick Settings fixes it temporarily. MicDibs claims the mic first on wake so the bug doesn't happen. See "[Cause and how MicDibs works](#cause-and-how-micdibs-works)" below.
+Muting and then unmuting the mic in Quick Settings fixes it temporarily. MicDibs claims the mic first on wake and on VD reconnects so the bug doesn't happen. See "[Cause and how MicDibs works](#cause-and-how-micdibs-works)" below.
 
 ## Install (no PC)
 
@@ -238,15 +250,15 @@ Sideloaded apps do not appear in the normal app list:
 
 1. After the Quest starts, open MicDibs once from *Unknown Sources*. It shows "MicDibs is running" and closes right away. Nothing stays on screen, but it keeps running in the background.
 2. Use Virtual Desktop and VRChat as usual. You don't need to touch MicDibs.
-3. When you take the headset off and put it back on (sleep and wake), MicDibs claims the mic first automatically.
+3. When you take the headset off and put it back on (sleep and wake), or disconnect and reconnect VD, MicDibs claims the mic first automatically.
 
 ### Key points
 
 > [!IMPORTANT]
 > **Reopen MicDibs after every Quest reboot.** Android does not allow an app to start using the microphone automatically at boot.
 
-- **It takes effect from the next wake after you open it.** Right after the Quest starts, the mic is fine, so you don't need to sleep it on purpose. If the problem is already happening (for example, the Quest slept before you opened MicDibs), sleep and wake once, or mute and unmute the mic in Quick Settings.
-- **MicDibs uses the mic only briefly after wake, until 5 seconds after VD starts using it** (90 seconds at most). A microphone-in-use indicator may appear during that time; this is expected.
+- **It takes effect from the next wake or VD reconnect after you open it.** Right after the Quest starts, the mic is fine, so you don't need to sleep it on purpose. If the problem is already happening (for example, the Quest slept before you opened MicDibs), sleep and wake once, or mute and unmute the mic in Quick Settings.
+- **MicDibs uses the mic only briefly after wake, until 5 seconds after VD starts using it** (90 seconds at most), **and between a VD disconnect and reconnect** (10 minutes at most). A microphone-in-use indicator may appear during that time; this is expected.
 - Open it again after a reboot, after a full power-off, or if you force-stopped it in Settings. Opening it again when it is already running is harmless.
 
 ### If the problem still happens
@@ -264,6 +276,7 @@ Sideloaded apps do not appear in the normal app list:
 - The Quest audio DSP selects its input path based on whichever client opens the mic first.
 - If lip sync opens the mic first, the input uses a raw path without echo cancellation or noise suppression. Virtual Desktop's `VOICE_COMMUNICATION` stream joins that same path, causing echo and low voice volume.
 - If VD opens it first, the processed path is used and the mic works normally. Muting and unmuting the mic in Quick Settings fixes it for the same reason.
+- The bug happens when VD reopens the mic and the system has already opened it. On Quest 3, VD sometimes reopens the mic right after wake. On Quest 2, it happens mainly when VD connects, reconnects or is restarted.
 
 Technical details (log lines, DSP graph names, implementation): [docs/technical.md](docs/technical.md).
 
@@ -271,9 +284,10 @@ Technical details (log lines, DSP graph names, implementation): [docs/technical.
 
 - On wake (`SCREEN_ON`), it opens the mic with `VOICE_COMMUNICATION` first so the processed input path is selected.
 - Once VD starts capturing, it waits 5 seconds and releases the mic. If VD never starts, it releases the mic after 90 seconds at most.
+- (v1.2.0) If VD stops capturing while the screen is on (disconnect, VD closed), MicDibs opens the mic immediately and holds it until VD captures again, then releases it 5 seconds later. It also releases after 10 minutes without VD, or when the screen turns off.
 - Audio is never stored or transmitted. Samples are read and discarded immediately, and the app has no `INTERNET` permission.
 
-Measured echo coupling (Quest 3 / VD 1.34.25.0): about -50 to -55 dB when affected, about -68 dB with MicDibs, and about -73 dB when normal. Lower (more negative) is better.
+Measured echo coupling (Quest 3 / VD 1.34.25.0): about -50 to -55 dB when affected, about -68 dB with MicDibs, and about -73 dB when normal. Lower (more negative) is better. On Quest 2 (Horizon OS v2.10), 5 out of 5 manual VD reconnects and restarts kept the processed path with MicDibs 1.2.0; without MicDibs, all 3 fresh VD mic opens got the raw path.
 
 </details>
 
@@ -304,7 +318,7 @@ Then open **MicDibs** once from *Unknown Sources* (not needed if you started it 
 
 - Stop: `adb shell am start -n io.github.stack12al.micdibs/.MainActivity --es cmd stop`
 - Uninstall: Settings → Apps → Installed apps → MicDibs, or `adb uninstall io.github.stack12al.micdibs`
-- Verify (with the Quest connected over ADB): `adb logcat -s MicDibs` prints `grabbed mic (screen_on) after XX ms` on each wake.
+- Verify (with the Quest connected over ADB): `adb logcat -s MicDibs` prints `grabbed mic (screen_on) after XX ms` on each wake and `grabbed mic (gap) after XX ms` on each VD disconnect.
 
 ### Build from source
 
@@ -319,6 +333,12 @@ Requires the Android SDK (platforms/android-34, build-tools/36.1.0) and JDK 17 o
 
 ## Notes
 - This app is not affiliated with Meta or Virtual Desktop.
-- Tested on Quest 3, Horizon OS build 53145330025800520, VD 1.34.25.0.
+- Supported: Quest 3, Quest 3S, Quest 2.
+- Tested on Quest 3 (Horizon OS builds 53145330025800520 / 53145330033300520) and Quest 2 (Horizon OS v2.10, build 52371960020200150), VD 1.34.25.0. Quest 3S should work the same way as Quest 3 but has not been tested on a real device yet; reports in [Issues](https://github.com/stack12al/MicDibs/issues) are welcome.
 - A future OS or VD update may change this behavior.
 - No warranty (see [LICENSE](LICENSE)).
+
+## Changelog
+
+- **1.2.0**: Quest 2 support. MicDibs now also claims the mic when VD stops using it while the screen is on (disconnect/reconnect, VD restart).
+- **1.1.0**: Renamed from MicGuard to MicDibs.

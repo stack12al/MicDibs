@@ -43,7 +43,7 @@ Quest のオーディオ HAL では、ハンドセットマイク(`pcm_device_id
 ### 2.3 効果がなかった方法
 
 - `cmd sensor_privacy` によるマイク切り替え: 入力経路は変わりませんでした
-- `com.oculus.vrshell` の FACE_TRACKING 権限の取り消し: リップシンクは止まりませんでした(権限は元に戻してあります)
+- `com.oculus.vrshell` の FACE_TRACKING 権限の取り消し: リップシンクは止まりませんでした
 - リップシンクを無効にするユーザー設定: 見つかりませんでした
 
 ## 3. MicDibs の仕組み

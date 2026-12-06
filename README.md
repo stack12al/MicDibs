@@ -2,34 +2,123 @@
 
 Meta Quest 3 で、スリープから復帰したあとに Virtual Desktop のマイクが相手の声を拾ってしまったり、自分の声が小さくなったりする不具合を防ぐ非公式アプリです。
 
-English version below.
+[English version](#micdibs-english)
 
 ---
 
 ## どんな不具合を防ぐのか
 
-Horizon OS のあるバージョン以降、次の不具合が報告されています。
+最近の Horizon OS では、スリープから復帰したあとに次の不具合が報告されています。
 
-- Virtual Desktop(VD)経由の VRChat などで、相手の声やゲーム音がマイクに回り込む
+- Virtual Desktop（VD）経由の VRChat などで、相手の声やゲーム音がマイクに回り込む
 - 自分の声が小さくなる
-- クイック設定でマイクをミュートして解除すると直る
 
-### 原因(調査で分かったこと)
+クイック設定でマイクを一度ミュートにしてから解除すると、一時的に直るのが特徴です。
 
-1. Quest はスリープから復帰すると、音声からアバターの口を動かすリップシンク機能を起動します。このとき、エコーキャンセルなどの音声処理を行わない設定でマイクを開きます。
-2. Quest 内部の音声入力は、最初にマイクを開いたアプリの設定で経路が決まります。
-3. 復帰時にリップシンクが VD より先にマイクを開くと、エコーキャンセルやノイズ抑制のない経路になります。VD も同じ経路を使うことになり、音の回り込みが起きます。
-4. VD が先にマイクを開けば、エコーキャンセルなどが有効な経路になり、問題は起きません。
+MicDibs は、スリープからの復帰時にマイクを先に確保して、この不具合が起きないようにします。仕組みは下の「[不具合の原因と MicDibs の仕組み](#不具合の原因と-micdibs-の仕組み)」で説明しています。
+
+---
+
+## インストール（PC 不要）
+
+> [!NOTE]
+> スクリーンショットは開発当時のものです。画像内では旧名称「MicGuard」と表示されていますが、現在は「MicDibs」に変わっています。
+
+1. Quest のブラウザで **`stack12al.github.io/MicDibs`** を開き（大文字・小文字を区別して入力してください）、「APK をダウンロード」を押します。[Releases](https://github.com/stack12al/MicDibs/releases/latest) から `MicDibs-x.y.z.apk` をダウンロードすることもできます。
+2. **ファイル** アプリを開き、「ダウンロード」にある APK の横の「…」を押します。
+
+   <img src="docs/images/install-1-downloads.jpg" width="480" alt="ファイルアプリのダウンロードに MicDibs の APK がある">
+
+3. 「**使用するアプリを選択**」→「**パッケージインストーラー**」（画面上では「パッケージ…」と表示）を選びます。
+
+   <img src="docs/images/install-2-menu.jpg" width="400" alt="… メニューの「使用するアプリを選択」"> <img src="docs/images/install-3-package.jpg" width="400" alt="「パッケージ…」を選ぶ">
+
+4. 初回のみ「この提供元からの不明なアプリをインストールすることはできません」と表示されます。「**設定**」を押し、「**この提供元のアプリを許可**」をオンにしたあと、前の画面に戻ります。
+
+   <img src="docs/images/install-4-blocked.jpg" width="400" alt="提供元の許可を求めるダイアログ"> <img src="docs/images/install-5-allow.jpg" width="400" alt="「この提供元のアプリを許可」のスイッチ">
+
+5. 確認画面が出たら「**インストール**」を押し、完了後に「**開く**」を押します。マイクの権限を求められたら許可してください。「MicDibs が動作中です」と表示されたあと、画面は自動で閉じます。
+
+   <img src="docs/images/install-6-confirm.jpg" width="400" alt="インストールの確認"> <img src="docs/images/install-7-done.jpg" width="400" alt="インストール完了、「開く」">
+
+6. 次回からは「提供元不明」の一覧から開きます（下の「[MicDibs の開き方](#micdibs-の開き方)」を参照）。
+
+PC（SideQuest または ADB）からインストールする方法は、下の「[PC からインストールする場合](#pc-からインストールする場合)」を参照してください。
+
+### MicDibs の開き方
+
+ストア以外からインストールしたアプリは通常のアプリ一覧には表示されず、「提供元不明」の一覧に表示されます。
+
+1. 下のメニューバーにある **アプリライブラリ**（9 つの点のアイコン）を押します。
+
+   <img src="docs/images/launch-1-library-button.jpg" width="360" alt="メニューバーのアプリボタン">
+
+2. アプリ一覧の **左端にある「≡」（リスト）ボタン** を押します。虫眼鏡アイコンのすぐ下です。
+
+   <img src="docs/images/launch-2-list-icon.jpg" width="110" alt="アプリ一覧の左端の ≡ ボタン">
+
+3. 開いたメニューから「**提供元不明**」を選びます。
+
+   <img src="docs/images/launch-3-unknown-sources.jpg" width="360" alt="メニューの「提供元不明」">
+
+4. 一覧の **MicDibs**（`io.github.stack12al.micdibs`）を押すと起動します。
+
+   <img src="docs/images/install-8-unknown.jpg" width="480" alt="提供元不明の一覧に MicDibs がある">
+
+---
+
+## 使い方
+
+### 普段の使い方
+
+1. Quest を起動したら、「提供元不明」から MicDibs を一度だけ開きます。「MicDibs が動作中です」と表示されたあと、画面は自動で閉じます。画面には何も残りませんが、バックグラウンドで動き続けます。
+2. あとはいつもどおり Virtual Desktop で PC につなぎ、VRChat などを起動します。MicDibs を操作する必要はありません。
+3. Quest を外してスリープ状態になり、再びかぶって復帰すると、MicDibs が自動でマイクを先に確保します。
+
+### 使い方のポイント
+
+> [!IMPORTANT]
+> **Quest を再起動したあとは、もう一度 MicDibs を開いてください。** Android の制限で、Quest の起動時にマイクを使うアプリを自動で動かし始めることができないためです。
+
+- **効果が表れるのは、MicDibs を開いたあとのスリープ復帰からです。** Quest の起動直後はマイクが正常なため、わざわざスリープさせる必要はありません。すでに症状が出ている場合（MicDibs を開く前に一度スリープしていた場合など）は、一度スリープから復帰させるか、クイック設定でマイクを一度ミュートにしてから解除してください。
+- **MicDibs がマイクを使うのは、復帰してから VD がマイクを使い始めて 5 秒たつまでの短い間だけです**（最長 90 秒）。その間、マイク使用中の表示が出ることがありますが、正常な動作です。
+- 次のときは、もう一度 MicDibs を開いてください。
+  - Quest を再起動したとき、または電源を完全に切ってから入れたとき
+  - 設定から MicDibs を強制停止したとき
+
+  開き直す必要があるか分からないときは、もう一度開いても問題ありません。すでに動いていても多重起動はしません。
+
+### それでも症状が出たとき
+
+1. クイック設定でマイクを一度ミュートにしてから解除します。これで一時的に解消します。
+2. Quest を再起動したあと MicDibs を開き忘れていないか確認し、開き直します。
+3. それでも改善しない場合は、GitHub の [Issues](https://github.com/stack12al/MicDibs/issues) で、Quest と VD のバージョンを添えてご報告ください。
+
+---
+
+## 不具合の原因と MicDibs の仕組み
+
+<details>
+<summary>原因と測定データを表示</summary>
+
+### 原因（調査で分かったこと）
+
+1. Quest はスリープから復帰すると、声に合わせてアバターの口を動かすリップシンク機能が動き始めます。このとき、エコーキャンセルなどの音声処理を行わない設定でマイクを使い始めます。
+2. Quest 内部では、最初にマイクを使い始めたアプリの設定で、マイク入力の音声処理の方式が決まります。あとから使うアプリも同じ方式を使います。
+3. 復帰時にリップシンクが VD より先にマイクを使い始めると、エコーキャンセルやノイズ抑制のない方式になります。VD もその方式でマイク入力を受け取ることになり、音の回り込みが起きます。
+4. VD が先にマイクを使い始めれば、エコーキャンセルなどが有効な方式になり、問題は起きません。ミュートして解除すると直るのも、VD が先にマイクを使い直すためです。
 
 ログの見方や DSP グラフ名、実装の詳細は [docs/technical.md](docs/technical.md) にまとめています。
 
 ### MicDibs の動作
 
-- 復帰時(画面 ON)に、通話用の設定で先にマイクを開き、エコーキャンセルなどが有効な経路を確保します。
-- VD がマイクを使い始めたのを確認してから、5 秒後にマイクを解放します(最長 90 秒)。
-- 録音した音声は一切保存も送信もしません。読み取ったデータはすぐに破棄し、インターネットの権限も持っていません。
+- 復帰時（画面 ON）に、エコーキャンセルなどが有効な通話用のモードで先にマイクを使い始め、その音声処理の方式を確保します。
+- VD がマイクを使い始めてから 5 秒後に、マイクの使用を終えます（VD がマイクを使い始めない場合でも、最長 90 秒で自動的に終了します）。
+- 読み取った音声データはその場で破棄しており、通信の権限も持たないため、音声の保存や外部への送信は一切行いません。
 
-測定例(Quest 3 / VD 1.34.25.0)では、マイクへの回り込みは次のとおりでした。
+### 測定例
+
+Quest 3 / VD 1.34.25.0 で、PC から流した音がマイクにどれだけ回り込むかを測った結果は次のとおりです。
 
 | 状態 | 回り込み |
 |---|---|
@@ -37,117 +126,76 @@ Horizon OS のあるバージョン以降、次の不具合が報告されてい
 | MicDibs あり | 約 -68 dB |
 | 正常時 | 約 -73 dB |
 
+※ 数値が小さい（マイナスが大きい）ほど回り込みが少なく良好です。
+
+</details>
+
 ---
 
-## インストール
+## PC からインストールする場合
 
-> スクリーンショットは開発中のものです。画面上のアプリ名やファイル名は開発中の名前「MicGuard」になっていますが、実際には「MicDibs」と表示されます。
+<details>
+<summary>SideQuest / ADB でのインストール手順を表示</summary>
 
-### ヘッドセットだけでインストールする場合(PC 不要)
-
-1. Quest のブラウザで **`stack12al.github.io/MicDibs`** を開き(大文字・小文字もこのとおりに入力してください)、「APK をダウンロード」を押します。[Releases](https://github.com/stack12al/MicDibs/releases/latest) から `MicDibs-x.y.z.apk` をダウンロードしてもかまいません。
-2. **ファイル** アプリを開き、「ダウンロード」にある APK の「…」を押します。
-
-   <img src="docs/images/install-1-downloads.jpg" width="480" alt="ファイルアプリのダウンロードに MicDibs の APK がある">
-
-3. 「**使用するアプリを選択**」→「**パッケージ…**(パッケージインストーラー)」を選びます。
-
-   <img src="docs/images/install-2-menu.jpg" width="400" alt="… メニューの「使用するアプリを選択」"> <img src="docs/images/install-3-package.jpg" width="400" alt="「パッケージ…」を選ぶ">
-
-4. 初回だけ「この提供元からの不明なアプリをインストールすることはできません」と表示されます。「**設定**」を押し、「**この提供元のアプリを許可**」をオンにして戻ります。
-
-   <img src="docs/images/install-4-blocked.jpg" width="400" alt="提供元の許可を求めるダイアログ"> <img src="docs/images/install-5-allow.jpg" width="400" alt="「この提供元のアプリを許可」のスイッチ">
-
-5. 「このアプリをインストールしますか?」で「**インストール**」、終わったら「**開く**」を押します。マイクの権限を求められたら許可してください。
-
-   <img src="docs/images/install-6-confirm.jpg" width="400" alt="インストールの確認"> <img src="docs/images/install-7-done.jpg" width="400" alt="インストール完了、「開く」">
-
-6. 以後は「提供元不明」の一覧から開きます(手順は下の「[MicDibs の開き方](#micdibs-の開き方提供元不明)」を参照)。
+PC からインストールする場合（SideQuest、ADB）は、Quest の開発者モードをオンにする必要があります。ヘッドセットだけでインストールする場合は不要です。
 
 ### SideQuest を使う場合
-PC からインストールする場合(SideQuest、ADB)は、Quest の開発者モードをオンにする必要があります。
 
-1. SideQuest で Quest を接続します。
+1. Quest を PC に接続し、SideQuest を開きます。
 2. `MicDibs-x.y.z.apk` を SideQuest のウィンドウにドラッグ&ドロップします。
 
 ### ADB を使う場合
+
 ```
 adb install -r MicDibs-x.y.z.apk
 adb shell pm grant io.github.stack12al.micdibs android.permission.RECORD_AUDIO
 adb shell am start -n io.github.stack12al.micdibs/.MainActivity
 ```
 
-### MicDibs の開き方(提供元不明)
+### インストール後
 
-ストア以外からインストールしたアプリは通常のアプリ一覧には表示されず、「提供元不明」の一覧に入ります。
+1. 上の「[MicDibs の開き方](#micdibs-の開き方)」の手順で **MicDibs** を開きます（ADB の手順で起動した場合は不要です）。
+2. マイクの権限を求められたら許可してください（ADB で許可した場合は表示されません）。
+3. 「MicDibs が動作中です」と表示されて画面が閉じれば完了です。
 
-1. 下のメニューバーで、**9 つの点のボタン**(アプリ)を押してアプリ一覧を開きます。
+</details>
 
-   <img src="docs/images/launch-1-library-button.jpg" width="360" alt="メニューバーのアプリボタン">
+---
 
-2. アプリ一覧の **左端にある「≡」(リスト)のボタン** を押します。虫眼鏡アイコンのすぐ下です。
+## 開発者向け情報
 
-   <img src="docs/images/launch-2-list-icon.jpg" width="110" alt="アプリ一覧の左端の ≡ ボタン">
+<details>
+<summary>停止・アンインストール・動作確認・ビルド</summary>
 
-3. 開いた「メニュー」で「**提供元不明**」を選びます。
+### 停止・アンインストール
 
-   <img src="docs/images/launch-3-unknown-sources.jpg" width="360" alt="メニューの「提供元不明」">
-
-4. 一覧の **MicDibs**(`io.github.stack12al.micdibs`)を押すと起動します。
-
-   <img src="docs/images/install-8-unknown.jpg" width="480" alt="提供元不明の一覧に MicDibs がある">
-
-   (画像は開発中のもので、「MicGuard」と表示されています。実際には「MicDibs」と表示されます。)
-
-### 初回起動
-1. 上の手順で **MicDibs** を開きます。
-2. マイクの権限を求められたら許可します(ADB で許可した場合は出ません)。
-3. 「MicDibs が動作中です」と表示されて閉じれば完了です。以降はバックグラウンドで動き続けます。
-
-> **入れて開いた直後は、まだ効果はありません。** MicDibs はスリープから復帰した瞬間にマイクを押さえるアプリなので、効き始めるのは次にスリープ→復帰したときからです。いま症状が出ている場合は、一度スリープして復帰するか、クイック設定でマイクのミュートを切り替えてください。
-
-> **Quest を再起動したあとは、もう一度 MicDibs を開いてください。** Android の制限により、起動時にマイクを使うフォアグラウンドサービスを自動で開始できません。
-
-## 使い方
-
-### ふだんの流れ
-
-1. Quest を起動したら、「提供元不明」から MicDibs を一度だけ開きます。「MicDibs が動作中です」と表示されて、すぐに閉じます。画面には何も残りませんが、裏で動いています。
-2. あとはいつもどおり Virtual Desktop で PC につなぎ、VRChat などを使います。MicDibs を操作する必要はありません。
-3. Quest を外してスリープし、もう一度かぶって復帰したときに、MicDibs が自動でマイクを先に開きます。こちらも操作は不要です。
-
-起動した直後はマイクは正常なので、わざわざスリープさせる必要はありません。ただし、MicDibs を開く前にすでに症状が出ている場合(MicDibs を開く前に一度スリープした場合など)は、その場では直りません。MicDibs が効くのは、開いたあとの復帰からです。その場合は一度スリープして復帰するか、クイック設定でマイクのミュートを切り替えてください。
-
-MicDibs がマイクを開いているのは、復帰してから VD がマイクを使い始めるまでの数秒間だけです(最長 90 秒)。その間、マイク使用中の表示が出ることがありますが、異常ではありません。
-
-### もう一度開く必要があるとき
-
-- Quest を再起動したとき、または電源を完全に切ってから入れたとき
-- 設定から MicDibs を強制停止したとき
-
-開き直す必要があるか分からないときは、もう一度開いても問題ありません。二重に動くことはありません。
-
-### それでも症状が出たとき
-
-1. クイック設定でマイクをミュートにして、もう一度解除します。これでその場は直ります。
-2. Quest を再起動したあと MicDibs を開き忘れていないか確認し、開き直します。
-3. それでも続く場合は、GitHub の [Issues](https://github.com/stack12al/MicDibs/issues) で、Quest と VD のバージョンを添えてお知らせください。
-
-## 停止・アンインストール
 - 停止: `adb shell am start -n io.github.stack12al.micdibs/.MainActivity --es cmd stop`
-- アンインストール: 設定 → アプリ → インストール済み、または `adb uninstall io.github.stack12al.micdibs`
+- アンインストール: 「設定 → アプリ → インストール済み」から MicDibs を選んでアンインストールするか、`adb uninstall io.github.stack12al.micdibs` を実行します。
 
-## 動作確認
+### 動作確認
+
+Quest を PC に ADB で接続した状態で、次のコマンドを実行します。
+
 ```
 adb logcat -s MicDibs
 ```
+
 スリープ復帰のたびに `grabbed mic (screen_on) after XX ms` と出力されていれば動作しています。
 
+### ソースからビルドする
+
+必要なものとビルド手順は、英語版の「[Build from source](#build-from-source)」を参照してください。
+
+</details>
+
+---
+
 ## 注意
+
 - Meta や Virtual Desktop とは関係のない非公式アプリです。
-- 確認環境: Quest 3、Horizon OS ビルド 53145330025800520、VD 1.34.25.0。ほかの環境では挙動が異なる可能性があります。
-- Quest や VD のアップデートで不具合の仕組みが変わると、効かなくなる可能性があります。
-- 無保証です(LICENSE を参照)。
+- 動作確認済みの環境: Quest 3、Horizon OS ビルド 53145330025800520、VD 1.34.25.0。ほかの環境では挙動が異なる可能性があります。
+- OS や VD のアップデートで仕様が変わると、正常に機能しなくなる可能性があります。
+- 本アプリは無保証で提供されます（詳細は [LICENSE](LICENSE) を参照してください）。
 
 ---
 
@@ -155,36 +203,89 @@ adb logcat -s MicDibs
 
 An unofficial app for Meta Quest 3 that prevents a sleep-wake bug where the Virtual Desktop microphone picks up other people's voices (echo) and lowers your own voice level.
 
-## The bug and its cause
+## The bug
 
 On recent Horizon OS versions, after waking from sleep:
 
-- Quest's audio-driven lip sync opens the mic with the `UNPROCESSED` audio source about 1 second after wake.
+- In VRChat and other apps over Virtual Desktop (VD), other people's voices and game audio leak into your mic.
+- Your own voice gets quieter.
+
+Muting and then unmuting the mic in Quick Settings fixes it temporarily. MicDibs claims the mic first on wake so the bug doesn't happen. See "[Cause and how MicDibs works](#cause-and-how-micdibs-works)" below.
+
+## Install (no PC)
+
+> [!NOTE]
+> The screenshots in the Japanese section were taken during development and show the app's earlier name, "MicGuard". The released app is shown as "MicDibs".
+
+1. In the Quest browser, go to **`stack12al.github.io/MicDibs`** (case-sensitive) and press "Download". You can also get `MicDibs-x.y.z.apk` from [Releases](https://github.com/stack12al/MicDibs/releases/latest).
+2. Open the **Files** app → Downloads → tap "…" next to the APK → **Open with** → **Package installer**.
+3. On the first install, a dialog says apps from this source can't be installed. Tap **Settings**, enable **Allow from this source**, and go back.
+4. Tap **Install**, then **Open**, and allow microphone access. It shows "MicDibs is running" and closes by itself.
+5. From then on, open it from *Unknown Sources* (see below).
+
+To install from a PC (SideQuest or ADB), see "[Install with a PC](#install-with-a-pc)".
+
+### Opening MicDibs
+
+Sideloaded apps do not appear in the normal app list:
+
+1. In the bottom menu bar, select the **app library button** (the 9-dot icon).
+2. On the left edge of the library, select the **"≡" list button**, just below the magnifying glass.
+3. In the menu that opens, choose **Unknown Sources**.
+4. Select **MicDibs** (`io.github.stack12al.micdibs`).
+
+## Everyday use
+
+1. After the Quest starts, open MicDibs once from *Unknown Sources*. It shows "MicDibs is running" and closes right away. Nothing stays on screen, but it keeps running in the background.
+2. Use Virtual Desktop and VRChat as usual. You don't need to touch MicDibs.
+3. When you take the headset off and put it back on (sleep and wake), MicDibs claims the mic first automatically.
+
+### Key points
+
+> [!IMPORTANT]
+> **Reopen MicDibs after every Quest reboot.** Android does not allow an app to start using the microphone automatically at boot.
+
+- **It takes effect from the next wake after you open it.** Right after the Quest starts, the mic is fine, so you don't need to sleep it on purpose. If the problem is already happening (for example, the Quest slept before you opened MicDibs), sleep and wake once, or mute and unmute the mic in Quick Settings.
+- **MicDibs uses the mic only briefly after wake, until 5 seconds after VD starts using it** (90 seconds at most). A microphone-in-use indicator may appear during that time; this is expected.
+- Open it again after a reboot, after a full power-off, or if you force-stopped it in Settings. Opening it again when it is already running is harmless.
+
+### If the problem still happens
+
+1. Mute and unmute the mic in Quick Settings to fix it for now.
+2. Check that you reopened MicDibs after the last reboot.
+3. If it keeps happening, open an [issue](https://github.com/stack12al/MicDibs/issues) with your Quest and VD versions.
+
+## Cause and how MicDibs works
+
+<details>
+<summary>Show cause and measurements</summary>
+
+- On wake, Quest's audio-driven lip sync opens the mic with the `UNPROCESSED` audio source about 1 second after wake.
 - The Quest audio DSP selects its input path based on whichever client opens the mic first.
 - If lip sync opens the mic first, the input uses a raw path without echo cancellation or noise suppression. Virtual Desktop's `VOICE_COMMUNICATION` stream joins that same path, causing echo and low voice volume.
 - If VD opens it first, the processed path is used and the mic works normally. Muting and unmuting the mic in Quick Settings fixes it for the same reason.
 
 Technical details (log lines, DSP graph names, implementation): [docs/technical.md](docs/technical.md).
 
-## What MicDibs does
+**What MicDibs does**
 
 - On wake (`SCREEN_ON`), it opens the mic with `VOICE_COMMUNICATION` first so the processed input path is selected.
-- Once VD starts capturing, it waits 5 seconds and releases the mic (max 90 seconds).
+- Once VD starts capturing, it waits 5 seconds and releases the mic. If VD never starts, it releases the mic after 90 seconds at most.
 - Audio is never stored or transmitted. Samples are read and discarded immediately, and the app has no `INTERNET` permission.
 
-Measured echo coupling (Quest 3 / VD 1.34.25.0): about -50 to -55 dB when affected, about -68 dB with MicDibs, and about -73 dB when normal.
+Measured echo coupling (Quest 3 / VD 1.34.25.0): about -50 to -55 dB when affected, about -68 dB with MicDibs, and about -73 dB when normal. Lower (more negative) is better.
 
-## Install
+</details>
 
-**On the headset (no PC):**
-1. In the Quest browser, go to **`stack12al.github.io/MicDibs`** (case-sensitive) and press "Download". You can also get `MicDibs-x.y.z.apk` from [Releases](https://github.com/stack12al/MicDibs/releases/latest).
-2. Open the **Files** app → Downloads → tap "…" on the APK → **Open with** → **Package installer**.
-3. On the first install, a dialog says apps from this source can't be installed. Tap **Settings**, enable **Allow from this source**, and go back.
-4. Tap **Install**, then **Open**, and allow microphone access.
+## Install with a PC
 
-(The Japanese section above has screenshots of each step. They were taken during development and show the app's earlier name, "MicGuard". The released app is shown as "MicDibs".)
+<details>
+<summary>Show SideQuest / ADB steps</summary>
 
-**With a PC** (developer mode must be on): sideload `MicDibs-x.y.z.apk` with SideQuest, or run:
+Developer mode must be on to install from a PC. It is not needed for the on-headset install above.
+
+- **SideQuest:** connect the Quest to your PC, open SideQuest, and drag and drop `MicDibs-x.y.z.apk` onto its window.
+- **ADB:**
 
 ```
 adb install -r MicDibs-x.y.z.apk
@@ -192,39 +293,20 @@ adb shell pm grant io.github.stack12al.micdibs android.permission.RECORD_AUDIO
 adb shell am start -n io.github.stack12al.micdibs/.MainActivity
 ```
 
-Then open **MicDibs** once from *Unknown Sources*. It does nothing right away: it takes effect from the next sleep and wake. If the problem is happening now, sleep and wake once, or mute and unmute the mic in Quick Settings. Sideloaded apps do not appear in the normal app list:
-1. In the bottom menu bar, select the **app library button** (the 9-dot icon).
-2. On the left edge of the library, select the **"≡" list button**, just below the magnifying glass.
-3. In the menu that opens, choose **Unknown Sources**.
-4. Select **MicDibs** (`io.github.stack12al.micdibs`).
+Then open **MicDibs** once from *Unknown Sources* (not needed if you started it with the ADB command above), and allow microphone access if asked.
 
-**Reopen MicDibs after every Quest reboot.** Android does not allow a microphone foreground service to start automatically at boot.
+</details>
 
-## Everyday use
+## For developers
 
-1. After the Quest starts, open MicDibs once from *Unknown Sources*. It shows "MicDibs is running" and closes right away. Nothing stays on screen, but it keeps running in the background.
-2. Use Virtual Desktop and VRChat as usual. You don't need to touch MicDibs.
-3. When you take the headset off and put it back on (sleep and wake), MicDibs opens the mic first automatically.
-
-Right after the Quest starts, the mic is fine, so you don't need to sleep it on purpose. But if the problem is already happening when you open MicDibs (for example, the Quest slept before you opened it), MicDibs won't fix it on the spot; it works from the next wake. Sleep and wake once, or mute and unmute the mic in Quick Settings.
-
-MicDibs holds the mic only for a few seconds after wake, until VD starts using it (90 seconds at most). A microphone-in-use indicator may appear during that time; this is expected.
-
-Open it again after a reboot, after a full power-off, or if you force-stopped it in Settings. Opening it again when it is already running is harmless.
-
-If the problem still happens: mute and unmute the mic in Quick Settings to fix it for now, check that you reopened MicDibs after the last reboot, and if it keeps happening, open an [issue](https://github.com/stack12al/MicDibs/issues) with your Quest and VD versions.
+<details>
+<summary>Stop, uninstall, verify, build</summary>
 
 - Stop: `adb shell am start -n io.github.stack12al.micdibs/.MainActivity --es cmd stop`
-- Uninstall: `adb uninstall io.github.stack12al.micdibs`
-- Verify: `adb logcat -s MicDibs` prints `grabbed mic (screen_on) after XX ms` on each wake.
+- Uninstall: Settings → Apps → Installed apps → MicDibs, or `adb uninstall io.github.stack12al.micdibs`
+- Verify (with the Quest connected over ADB): `adb logcat -s MicDibs` prints `grabbed mic (screen_on) after XX ms` on each wake.
 
-## Notes
-- This app is not affiliated with Meta or Virtual Desktop.
-- Tested on Quest 3, Horizon OS build 53145330025800520, VD 1.34.25.0.
-- A future OS or VD update may change this behavior.
-- No warranty (see LICENSE).
-
-## Build from source
+### Build from source
 
 Requires the Android SDK (platforms/android-34, build-tools/36.1.0) and JDK 17 or later. Gradle is not needed.
 
@@ -232,3 +314,11 @@ Requires the Android SDK (platforms/android-34, build-tools/36.1.0) and JDK 17 o
 .\build.ps1            # debug build  -> MicDibs.apk
 .\build.ps1 -Release   # release build -> dist\MicDibs-<version>.apk
 ```
+
+</details>
+
+## Notes
+- This app is not affiliated with Meta or Virtual Desktop.
+- Tested on Quest 3, Horizon OS build 53145330025800520, VD 1.34.25.0.
+- A future OS or VD update may change this behavior.
+- No warranty (see [LICENSE](LICENSE)).

@@ -33,7 +33,7 @@ MicDibs は、通話用の方式で先にマイクを開き、スリープ中も
 
    <img src="docs/images/install-4-blocked.jpg" width="400" alt="提供元の許可を求めるダイアログ"> <img src="docs/images/install-5-allow.jpg" width="400" alt="「この提供元のアプリを許可」のスイッチ">
 
-5. 確認画面が出たら「**インストール**」を押し、完了後に「**開く**」を押します。マイクの権限を求められたら許可してください。「MicDibs が動作中です」と表示されたあと、画面は自動で閉じます。
+5. 確認画面が出たら「**インストール**」を押し、完了後に「**開く**」を押します。マイクの権限を求められたら許可してください。MicDibs の画面に「MicDibs が動作中です」と表示されれば完了です。画面は「閉じる」で閉じてかまいません。
 
    <img src="docs/images/install-6-confirm.jpg" width="400" alt="インストールの確認"> <img src="docs/images/install-7-done.jpg" width="400" alt="インストール完了、「開く」">
 
@@ -65,7 +65,7 @@ PC（SideQuest または ADB）からインストールする方法は、下の�
 
 ### 普段の使い方
 
-1. Quest を起動したら、**VD を起動する前に**「提供元不明」から MicDibs を一度だけ開きます（この順番がいちばん確実です）。「MicDibs が動作中です」と表示されたあと、画面は自動で閉じます。
+1. Quest を起動したら、**VD を起動する前に**「提供元不明」から MicDibs を一度だけ開きます（この順番がいちばん確実です）。画面に「MicDibs が動作中です」と表示されたら、「閉じる」で閉じてかまいません。
 2. あとはいつもどおり Virtual Desktop で PC につなぎ、VRChat などを起動します。MicDibs を操作する必要はありません。
 3. MicDibs はバックグラウンドで動き続け、スリープ中も含めてマイクを常に持ち続けます。
 
@@ -89,7 +89,18 @@ MicDibs の動作中は、マイクの状態が通知に表示されます。表
 - **マイク使用中の表示が出たままになります。** スリープ中も含めてマイクを持ち続けるための正常な動作です。MicDibs は音を保存も送信もしません。
 - **Quest を再起動したあとは、MicDibs を一度開き直す必要があります。** Android の制限で、起動時に自動で動かし始めることができないためです。設定から強制停止したあとも同様に開き直してください（すでに動いているときに開き直しても問題ありません）。
 
-それでも不具合が改善しない場合は、GitHub の [Issues](https://github.com/stack12al/MicDibs/issues) で、Quest と VD のバージョンを添えてご報告ください。
+### 不具合の報告
+
+それでも不具合が改善しない場合は、MicDibs を開いたときの画面から報告できます。
+
+1. 「**不具合を報告**」を押します。ログがコピーされ、報告フォームが開きます。
+2. フォームの「ログ」欄を長押しして「貼り付け」を選び、起きたことを書いて送信してください。
+
+ログには MicDibs 自身の記録だけが入っています。Horizon OS・VD・MicDibs のバージョン、機種、マイクの状態の移り変わり（マイクの確保、経路の推定、スリープ、ほかのアプリの録音の開始と終了）です。音声は入っていません。
+
+フォームに貼り付けられないときは、「**ログを保存**」を押してください。ファイル アプリの「ダウンロード」にテキストファイルとして保存されます。
+
+GitHub の [Issues](https://github.com/stack12al/MicDibs/issues) でも受け付けています。
 
 ## 不具合の原因と MicDibs の仕組み
 
@@ -149,7 +160,7 @@ adb shell am start -n io.github.stack12al.micdibs/.MainActivity
 
 1. 上の「[MicDibs の開き方](#micdibs-の開き方)」の手順で **MicDibs** を開きます（ADB の手順で起動した場合は不要です）。
 2. マイクの権限を求められたら許可してください（ADB で許可した場合は表示されません）。
-3. 「MicDibs が動作中です」と表示されて画面が閉じれば完了です。
+3. 画面に「MicDibs が動作中です」と表示されれば完了です。
 
 </details>
 
@@ -187,6 +198,7 @@ adb logcat -s MicDibs
 
 ## 更新履歴
 
+- **1.4.0**: MicDibs を開いたときに、マイクの状態と「不具合を報告」「ログを保存」「閉じる」のボタンを表示するようにしました。不具合の報告用に、MicDibs 自身の動きを記録するようにしました（音声は含みません）。
 - **1.3.0**: スリープ中も含めてマイクを常に持ち続けるようにしました。マイクの状態（正常・要注意・不明）と直し方の案内を通知に表示するようにしました。マイクの許可がないときは通知で知らせ、設定画面を開くようにしました。
 - **1.2.0**: Quest 2 に対応しました。画面がついている間に VD がマイクの使用をやめたとき（切断・再接続、VD の起動し直し）も、すぐにマイクを確保するようにしました。
 - **1.1.0**: アプリ名を MicGuard から MicDibs に変更しました。
@@ -214,7 +226,7 @@ MicDibs opens the mic first in voice-call mode and keeps holding it—even durin
 1. In the Quest browser, go to **`stack12al.github.io/MicDibs`** (case-sensitive) and press "Download". You can also get `MicDibs-x.y.z.apk` from [Releases](https://github.com/stack12al/MicDibs/releases/latest).
 2. Open the **Files** app → Downloads → tap "…" next to the APK → **Open with** → **Package installer**.
 3. On the first install, a dialog says apps from this source can't be installed. Tap **Settings**, enable **Allow from this source**, and go back.
-4. Tap **Install**, then **Open**, and allow microphone access. It shows "MicDibs is running" and closes by itself.
+4. Tap **Install**, then **Open**, and allow microphone access. When the MicDibs screen shows "MicDibs が動作中です" (MicDibs is running), you are done. You can close the screen with **閉じる** (Close).
 5. From then on, open it from *Unknown Sources* (see below).
 
 To install from a PC (SideQuest or ADB), see "[Install with a PC](#install-with-a-pc)".
@@ -230,7 +242,7 @@ Sideloaded apps do not appear in the normal app list:
 
 ## Everyday use
 
-1. After the Quest starts, open MicDibs once from *Unknown Sources* **before starting VD** (this order is the most reliable). It shows "MicDibs is running" and closes right away.
+1. After the Quest starts, open MicDibs once from *Unknown Sources* **before starting VD** (this order is the most reliable). When the screen shows "MicDibs が動作中です" (MicDibs is running), you can close it with **閉じる** (Close).
 2. Use Virtual Desktop and VRChat as usual. You don't need to touch MicDibs.
 3. MicDibs keeps running in the background and holds the mic continuously, including while the headset is asleep.
 
@@ -254,7 +266,18 @@ MicDibs never releases the mic on its own while another app is using it, so it w
 - **The microphone-in-use indicator stays on.** This is expected because MicDibs keeps holding the mic, even during sleep. MicDibs never saves or sends any audio.
 - **Reopen MicDibs once after every Quest reboot.** Android does not allow an app to start using the mic automatically at boot. Also reopen it if you force-stopped it in Settings (opening it again while it is already running is harmless).
 
-If the problem still happens, open an [issue](https://github.com/stack12al/MicDibs/issues) with your Quest and VD versions.
+### Reporting a problem
+
+If the problem still happens, you can report it from the screen that appears when you open MicDibs.
+
+1. Press **不具合を報告** (Report a problem). The log is copied and the report form opens.
+2. Long-press the "ログの貼り付け" (log) field in the form, choose **Paste**, describe what happened, and submit.
+
+The log only contains MicDibs's own records: the Horizon OS, VD, and MicDibs versions, your headset model, and how the mic status changed (mic hold, route guess, sleep, other apps' recording starting and stopping). It contains no audio.
+
+If you cannot paste into the form, press **ログを保存** (Save log). It saves a text file to Downloads (Files app).
+
+You can also open an [issue](https://github.com/stack12al/MicDibs/issues) on GitHub.
 
 ## Cause and how MicDibs works
 
@@ -328,6 +351,7 @@ Requires the Android SDK (platforms/android-34, build-tools/36.1.0) and JDK 17 o
 
 ## Changelog
 
+- **1.4.0**: Opening MicDibs now shows the mic status and **不具合を報告** (Report a problem), **ログを保存** (Save log), and **閉じる** (Close) buttons. MicDibs now keeps a log of its own events for problem reports (no audio).
 - **1.3.0**: Holds the mic continuously, including during sleep. Added mic status (Normal / Warning / Unknown) and recovery steps to the notification. Shows a notification and opens settings when mic access is missing.
 - **1.2.0**: Quest 2 support. MicDibs now also claims the mic when VD stops using it while the screen is on (disconnect/reconnect, VD restart).
 - **1.1.0**: Renamed from MicGuard to MicDibs.

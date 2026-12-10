@@ -77,7 +77,7 @@ public class MicDibsService extends Service {
         @Override
         public void onReceive(Context c, Intent i) {
             boolean alive = isHolding();
-            Log.i(TAG, "broadcast " + i.getAction() + ", holding=" + alive + " session=" + mySession);
+            EventLog.i((Intent.ACTION_SCREEN_ON.equals(i.getAction()) ? "screen on" : "screen off") + ", holding=" + alive + " session=" + mySession);
             // 開き直すと一瞬マイクが空くので、持っている間は何もしない
             if (!alive) ensureHolding(Intent.ACTION_SCREEN_ON.equals(i.getAction()) ? "screen_on" : "screen_off");
         }
@@ -86,6 +86,7 @@ public class MicDibsService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        EventLog.init(this);
         ja = Locale.getDefault().getLanguage().equals("ja");
         nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("guard", "MicDibs", NotificationManager.IMPORTANCE_LOW));
@@ -93,7 +94,7 @@ public class MicDibsService extends Service {
             startForeground(1, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
         } catch (Throwable e) {
             // マイクの許可がない、または裏からの再開が許されない場合は落ちずに止まる
-            Log.e(TAG, "cannot start as microphone service: " + e);
+            EventLog.e("cannot start as microphone service: " + e);
             stopSelf();
             return;
         }
@@ -107,9 +108,11 @@ public class MicDibsService extends Service {
         lastActive = activeCount(initial);
         route = (initial == null || initial.isEmpty()) ? ROUTE_CLOSED : ROUTE_UNKNOWN;  // すでに開いていれば、誰が先かは分からない
         logConfigs("initial", initial);
+        if (initial != null) for (AudioRecordingConfiguration c : initial)
+            lastCaptures.put(c.getClientAudioSessionId(), describe(c) + (c.isClientSilenced() ? " silenced" : ""));
         am.registerAudioRecordingCallback(recCb, main);
-        Log.i(TAG, "service started (always hold + status + self-heal), device=" + Build.DEVICE
-                + " rebuilds_on_wake=" + REBUILDS_ON_WAKE);
+        EventLog.i("service started: app " + appVersion() + ", device=" + Build.MODEL + " (" + Build.DEVICE + "), os=" + Build.DISPLAY
+                + ", initial captures=" + describe(initial) + ", route=" + routeName(route));
         ensureHolding("start");
         // ほかの録音がすでに入力を開いていたら、誰が先かは分からない(「不明」と案内を出す。ほかが使っている間は手放さない)
     }
@@ -129,7 +132,7 @@ public class MicDibsService extends Service {
         Thread w = worker;
         worker = null;
         if (w != null) w.interrupt();
-        Log.i(TAG, "service stopped");
+        EventLog.i("service stopped");
         super.onDestroy();
     }
 
@@ -157,6 +160,7 @@ public class MicDibsService extends Service {
     private void onRecordingChanged(List<AudioRecordingConfiguration> configs) {
         int count = configs == null ? 0 : configs.size();
         logConfigs("changed", configs);
+        logCaptureChanges(configs);
         boolean mine = false, silenced = false;
         if (configs != null) {
             for (AudioRecordingConfiguration c : configs) {
@@ -168,7 +172,7 @@ public class MicDibsService extends Service {
         }
         mySilenced = silenced;
         if (count == 0) {
-            if (route != ROUTE_CLOSED) Log.i(TAG, "route: input closed");
+            if (route != ROUTE_CLOSED) EventLog.i("route: input closed (no captures)");
             route = ROUTE_CLOSED;
         } else if (lastActive == 0 && activeCount(configs) > 0 && (REBUILDS_ON_WAKE || route == ROUTE_CLOSED)) {
             // 入力が閉じた状態から開いた(Quest 2 ではスリープからの復帰も含む)。このとき経路が決まるので、
@@ -182,7 +186,7 @@ public class MicDibsService extends Service {
                 if (src == MediaRecorder.AudioSource.UNPROCESSED) unprocessed = true;
             }
             route = vc ? ROUTE_PROCESSED : unprocessed ? ROUTE_RAW : ROUTE_UNKNOWN;
-            Log.i(TAG, "route: input opened or resumed, guess=" + routeName(route));
+            EventLog.i("route: input opened or resumed, guess=" + routeName(route) + " (" + statusRouteJa() + "), first active=" + describeActive(configs));
             if (route == ROUTE_PROCESSED) healFails = 0;
         }
         lastActive = activeCount(configs);
@@ -212,13 +216,13 @@ public class MicDibsService extends Service {
         List<AudioRecordingConfiguration> nowCfg = am.getActiveRecordingConfigurations();
         if (nowCfg != null) for (AudioRecordingConfiguration c : nowCfg) {
             if (mySession == 0 || c.getClientAudioSessionId() != mySession) {
-                Log.i(TAG, "heal (" + why + ") skipped: another capture is active");
+                EventLog.i("heal (" + why + ") skipped: another capture is active");
                 return;
             }
         }
         healing = true;
         lastHealAt = android.os.SystemClock.elapsedRealtime();
-        Log.i(TAG, "heal (" + why + "): releasing to let the input close, route=" + routeName(route)
+        EventLog.i("heal (" + why + "): releasing to let the input close, route=" + routeName(route)
                 + " fails=" + healFails);
         updateNotification();
         new Thread(() -> {
@@ -235,7 +239,7 @@ public class MicDibsService extends Service {
                 if (now == null || now.isEmpty()) { idle = true; break; }
                 try { Thread.sleep(10); } catch (InterruptedException e) { break; }
             }
-            Log.i(TAG, "heal (" + why + "): input idle=" + idle + " after "
+            EventLog.i("heal (" + why + "): input idle=" + idle + " after "
                     + (android.os.SystemClock.elapsedRealtime() - t0) + " ms, re-grabbing");
             healing = false;
             ensureHolding("heal_" + why);
@@ -243,7 +247,7 @@ public class MicDibsService extends Service {
             main.postDelayed(() -> {
                 boolean ok = route == ROUTE_PROCESSED;
                 if (ok) healFails = 0; else if (!"alone".equals(why)) healFails++;
-                Log.i(TAG, "heal (" + why + ") result: route=" + routeName(route) + " fails=" + healFails);
+                EventLog.i("heal (" + why + ") result: route=" + routeName(route) + " fails=" + healFails);
                 updateNotification();
             }, 1000);
         }, "micdibs-heal").start();
@@ -424,12 +428,12 @@ public class MicDibsService extends Service {
                         runPending(rec);
                         int n = rec.read(buf, 0, buf.length);  // 中身は使わない(読み捨て)
                         if (n < 0) {
-                            Log.w(TAG, "read error " + n + ", reopening");
+                            EventLog.w("read error " + n + ", reopening");
                             why = "read_error_" + n;
                             break;
                         }
                         if (rec.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) {
-                            Log.w(TAG, "record stopped by system, reopening");
+                            EventLog.w("record stopped by system, reopening");
                             why = "stopped";
                             break;
                         }
@@ -439,14 +443,14 @@ public class MicDibsService extends Service {
                     mySession = 0;
                     try { rec.stop(); } catch (Throwable ignored) { }
                     rec.release();
-                    Log.i(TAG, "released mic (" + why + ")");
+                    EventLog.i("released mic (" + why + ")");
                     main.post(this::updateNotification);
                 }
             }
         } catch (InterruptedException e) {
             // サービス停止、または検証で保持を止めた
         } catch (Throwable e) {
-            Log.e(TAG, "hold failed", e);
+            EventLog.e("hold failed: " + e);
         } finally {
             if (worker == Thread.currentThread()) {
                 worker = null;
@@ -469,18 +473,83 @@ public class MicDibsService extends Service {
                     rec.startRecording();
                     if (rec.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING) {
                         mySession = rec.getAudioSessionId();
-                        Log.i(TAG, "grabbed mic (" + reason + ") after " + (SystemClock.elapsedRealtime() - t0)
+                        EventLog.i("grabbed mic (" + reason + ") after " + (SystemClock.elapsedRealtime() - t0)
                                 + " ms, attempt " + attempt + ", session " + mySession);
                         return rec;
                     }
                 }
             } catch (Throwable e) {
-                if (attempt == 1) Log.w(TAG, "open failed: " + e);
+                if (attempt == 1) EventLog.w("open failed: " + e);
             }
             if (rec != null) rec.release();
             long waited = SystemClock.elapsedRealtime() - t0;
-            if (attempt == 1 || attempt % 50 == 0) Log.w(TAG, "could not open mic yet (" + reason + "), " + waited + " ms");
+            if (attempt == 1 || attempt % 50 == 0) EventLog.w("could not open mic yet (" + reason + "), " + waited + " ms");
             Thread.sleep(waited < 5000 ? 20 : 500);
+        }
+    }
+
+    // ---------------------------------------------------------------- 記録(不具合報告用)
+
+    private final java.util.HashMap<Integer, String> lastCaptures = new java.util.HashMap<>();
+
+    /** ほかのアプリも含めた録音の開始・終了・消音の変化を記録する(誰のものかは Android の制限で種類とセッションしか分からない) */
+    private void logCaptureChanges(List<AudioRecordingConfiguration> configs) {
+        java.util.HashMap<Integer, String> now = new java.util.HashMap<>();
+        if (configs != null) for (AudioRecordingConfiguration c : configs) {
+            now.put(c.getClientAudioSessionId(), describe(c) + (c.isClientSilenced() ? " silenced" : ""));
+        }
+        for (java.util.Map.Entry<Integer, String> e : now.entrySet()) {
+            String before = lastCaptures.get(e.getKey());
+            if (before == null) EventLog.i("capture started: " + e.getValue());
+            else if (!before.equals(e.getValue())) EventLog.i("capture changed: " + e.getValue());
+        }
+        for (java.util.Map.Entry<Integer, String> e : lastCaptures.entrySet()) {
+            if (!now.containsKey(e.getKey())) EventLog.i("capture stopped: " + e.getValue());
+        }
+        lastCaptures.clear();
+        lastCaptures.putAll(now);
+    }
+
+    private String describe(AudioRecordingConfiguration c) {
+        boolean mine = mySession != 0 && c.getClientAudioSessionId() == mySession;
+        return (mine ? "MicDibs " : "other ") + EventLog.sourceName(c.getClientAudioSource())
+                + " sess=" + c.getClientAudioSessionId();
+    }
+
+    private String describe(List<AudioRecordingConfiguration> configs) {
+        if (configs == null || configs.isEmpty()) return "none";
+        StringBuilder b = new StringBuilder();
+        for (AudioRecordingConfiguration c : configs) {
+            if (b.length() > 0) b.append(", ");
+            b.append(describe(c)).append(c.isClientSilenced() ? " silenced" : "");
+        }
+        return b.toString();
+    }
+
+    private String describeActive(List<AudioRecordingConfiguration> configs) {
+        StringBuilder b = new StringBuilder();
+        if (configs != null) for (AudioRecordingConfiguration c : configs) {
+            if (c.isClientSilenced()) continue;
+            if (b.length() > 0) b.append(", ");
+            b.append(describe(c));
+        }
+        return b.length() == 0 ? "none" : b.toString();
+    }
+
+    private String statusRouteJa() {
+        switch (route) {
+            case ROUTE_PROCESSED: return "正常";
+            case ROUTE_RAW: return "要注意";
+            case ROUTE_CLOSED: return "閉じている";
+            default: return "不明";
+        }
+    }
+
+    private String appVersion() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Throwable e) {
+            return "?";
         }
     }
 }

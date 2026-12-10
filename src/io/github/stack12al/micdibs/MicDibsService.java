@@ -283,12 +283,12 @@ public class MicDibsService extends Service {
 
     private String guidance() {
         if (REBUILDS_ON_WAKE) {
-            return ja ? "電源ボタンで一度スリープして起こすと直ります。"
-                      : "Press the power button to sleep, then wake the headset to fix it.";
+            return ja ? "電源ボタンでスリープして、15 秒ほど置いてから起こすと直ります。"
+                      : "Press the power button to sleep, wait about 15 seconds, then wake the headset to fix it.";
         }
         // Quest 3/3S: 全員がマイクを手放す必要がある。VD を閉じてスリープすると、システム側も止まり MicDibs だけが残るので、MicDibs が開き直せる
-        return ja ? "VD を終了し、電源ボタンで一度スリープして起こしてから、VD を起動し直してください。"
-                  : "Close Virtual Desktop, press the power button to sleep and wake the headset, then start Virtual Desktop again.";
+        return ja ? "VD を終了し、電源ボタンでスリープして 15 秒ほど置いてから起こし、VD を起動し直してください。"
+                  : "Close Virtual Desktop, press the power button to sleep, wait about 15 seconds, wake the headset, then start Virtual Desktop again.";
     }
 
     String statusText() {

@@ -24,6 +24,17 @@ public class MainActivity extends Activity {
             finish();
             return;
         }
+        String cmd = getIntent().getStringExtra("cmd");
+        if (cmd != null && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            // 検証用の操作(adb から am start ... --es cmd <操作>)。サービスに渡して実行する
+            Intent i = new Intent(this, MicDibsService.class);
+            i.putExtras(getIntent());
+            i.putExtra("debug", cmd);
+            startForegroundService(i);
+            toast("検証操作: " + cmd, "Test action: " + cmd);
+            finish();
+            return;
+        }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             startGuard();
         } else {
@@ -46,8 +57,9 @@ public class MainActivity extends Activity {
         Intent i = new Intent(this, MicDibsService.class);
         i.putExtras(getIntent());
         startForegroundService(i);
-        toast("MicDibs が動作中です(再起動後はもう一度開いてください)",
-                "MicDibs is running (open it again after a reboot)");
+        String s = MicDibsService.statusLine;
+        toast("MicDibs が動作中です(再起動後はもう一度開いてください)" + (s.isEmpty() ? "" : "\n" + s),
+                "MicDibs is running (open it again after a reboot)" + (s.isEmpty() ? "" : "\n" + s));
         finish();
     }
 
